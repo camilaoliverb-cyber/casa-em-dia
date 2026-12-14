@@ -169,6 +169,23 @@ async function signup(page, email) {
   await italo.getByText('Por categoria').waitFor();
   await italo.screenshot({ path: `${OUT}/13-relatorios-escuro.png`, fullPage: true });
 
+  // Importar planilha
+  await camila.goto(BASE + '/importar');
+  await camila.locator('input[type=file]').setInputFiles(__dirname + '/fixtures/exemplo_planilha.xlsx');
+  await camila.getByText('Quais meses importar?').waitFor();
+  assert.ok(await camila.getByRole('checkbox').nth(0).isChecked()); // outubro
+  assert.ok(!(await camila.getByRole('checkbox').nth(2).isChecked())); // dezembro (mês atual) desmarcado
+  await camila.screenshot({ path: `${OUT}/14-importar.png`, fullPage: true });
+  await camila.getByRole('button', { name: 'Importar 5 contas' }).click();
+  await camila.getByText('Pronto! 5 contas importadas.').waitFor();
+  // Importar de novo não duplica
+  await camila.locator('input[type=file]').setInputFiles(__dirname + '/fixtures/exemplo_planilha.xlsx');
+  await camila.getByText('5 já estão no app').waitFor();
+  await camila.goto(BASE + '/relatorios');
+  await camila.getByRole('button', { name: 'Mês anterior' }).click();
+  await camila.getByRole('button', { name: 'Mês anterior' }).click();
+  await camila.getByTestId('total-mes').filter({ hasText: 'R$ 2.141,40' }).waitFor(); // outubro: 1.361,40 + 780 mercado
+
   assert.deepEqual(errors, [], 'erros de JavaScript na página: ' + errors.join('\n'));
   console.log('E2E OK');
   await browser.close();

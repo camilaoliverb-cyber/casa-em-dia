@@ -7,6 +7,7 @@ import { supabase, errorMessage } from '@/lib/supabase';
 import { applyTheme } from '@/components/RegisterSW';
 import { Field, PageHead, Segmented } from '@/components/ui';
 import { Icon } from '@/components/Icon';
+import { NotificationSettings } from '@/components/NotificationSettings';
 import type { Category } from '@/lib/types';
 
 const PALETTE = ['#16a34a', '#ea580c', '#0891b2', '#2563eb', '#db2777', '#dc2626', '#ca8a04', '#9333ea', '#0d9488', '#c026d3', '#64748b', '#78350f'];
@@ -43,9 +44,12 @@ export default function Configuracoes() {
         </Link>
       </section>
 
+      <NotificationSettings />
+
       <section className="card">
-        <h2>Notificações</h2>
-        <p className="muted small" style={{ margin: 0 }}>Os avisos de vencimento no celular serão ativados na etapa 3.</p>
+        <Link href="/importar" className="row between" style={{ minHeight: 44 }}>
+          <span><strong>Importar planilha</strong><div className="small muted">Trazer o histórico do Excel</div></span><Icon name="chevron" />
+        </Link>
       </section>
 
       <button className="btn block section" onClick={() => supabase().auth.signOut()}>Sair da conta</button>

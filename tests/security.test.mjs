@@ -72,3 +72,19 @@ test('segurança', async () => {
   await admin.from('recurring_bills').delete().eq('id', rb.id);
   await admin.from('bills').delete().is('recurring_bill_id', null).eq('description', 'Energia');
 });
+
+test('segurança dos avisos', async () => {
+  const camila = await signIn('camilaoliverb@outlook.com.br');
+  const italo = await signIn('italoduartefranco@gmail.com');
+  const { error } = await camila.from('push_subscriptions').insert({ endpoint: 'https://exemplo/1', p256dh: 'x', auth: 'y' });
+  assert.ifError(error);
+  // Italo não vê nem apaga o aparelho da Camila
+  assert.equal((await italo.from('push_subscriptions').select('*')).data.length, 0);
+  // ninguém do app lê o registro de avisos
+  assert.equal(((await camila.from('notification_log').select('*')).data ?? []).length, 0);
+  // e ninguém altera as preferências do outro
+  await italo.from('household_members').update({ notify_email: true }).eq('email', 'camilaoliverb@outlook.com.br');
+  const { data } = await camila.from('household_members').select('notify_email').eq('email', 'camilaoliverb@outlook.com.br').single();
+  assert.equal(data.notify_email, false);
+  await admin.from('push_subscriptions').delete().eq('endpoint', 'https://exemplo/1');
+});

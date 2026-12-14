@@ -1,5 +1,5 @@
 export type Household = { id: string; name: string };
-export type Member = { household_id: string; user_id: string; display_name: string; email: string };
+export type Member = { household_id: string; user_id: string; display_name: string; email: string; notify_push?: boolean; notify_email?: boolean };
 export type Invite = { email: string; household_id: string; display_name: string };
 export type Category = { id: string; name: string; color: string; sort: number; archived: boolean };
 export type Card = {
@@ -65,6 +65,7 @@ export type Bill = {
   paid_by: string | null;
   skipped: boolean;
   created_by: string | null;
+  source?: string | null;
 };
 export type ShoppingItem = { id: string; name: string; quantity: string | null; checked: boolean; created_by: string | null; created_at: string };
 
