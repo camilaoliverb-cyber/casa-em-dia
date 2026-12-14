@@ -143,6 +143,32 @@ async function signup(page, email) {
   await camila.goto(BASE + '/configuracoes');
   await camila.screenshot({ path: `${OUT}/11-configuracoes.png`, fullPage: true });
 
+  // Compras de meses anteriores, para a comparação
+  for (const [desc, val, date, cat] of [['Mercado outubro', '780', '2026-10-15', 'Supermercado'], ['Mercado novembro', '920,50', '2026-11-10', 'Supermercado'], ['Cinema', '120', '2026-11-22', 'Lazer']]) {
+    await camila.goto(BASE + '/nova-compra');
+    await camila.getByLabel('Valor total (R$)').fill(val);
+    await camila.getByLabel('Descrição').fill(desc);
+    await camila.getByLabel('Data da compra').fill(date);
+    await camila.getByRole('button', { name: 'Pix' }).click();
+    await camila.getByRole('button', { name: cat }).click();
+    await camila.getByRole('button', { name: 'Salvar compra' }).click();
+    await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+  }
+
+  // Relatórios
+  await camila.goto(BASE + '/relatorios');
+  await camila.getByText('Por categoria').waitFor();
+  const totalMes = await camila.getByTestId('total-mes').textContent();
+  assert.equal(totalMes, 'R$ 1.629,90', 'total de dezembro: ' + totalMes); // 250+1200+120 contas + 59,90 pessoal
+  await camila.screenshot({ path: `${OUT}/12-relatorios.png`, fullPage: true });
+  const [download] = await Promise.all([camila.waitForEvent('download'), camila.getByRole('button', { name: /Baixar planilha/ }).click()]);
+  const csv = require('fs').readFileSync(await download.path(), 'utf8');
+  assert.ok(csv.startsWith('\uFEFFVencimento;O que será pago;Categoria'), 'cabeçalho da planilha');
+  assert.ok(csv.includes('Energia;Contas da casa'.split(';')[0]));
+  await italo.goto(BASE + '/relatorios');
+  await italo.getByText('Por categoria').waitFor();
+  await italo.screenshot({ path: `${OUT}/13-relatorios-escuro.png`, fullPage: true });
+
   assert.deepEqual(errors, [], 'erros de JavaScript na página: ' + errors.join('\n'));
   console.log('E2E OK');
   await browser.close();
