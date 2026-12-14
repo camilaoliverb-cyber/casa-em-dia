@@ -1,0 +1,149 @@
+// Teste de ponta a ponta: duas pessoas usando o app ao mesmo tempo (celulares simulados).
+// Uso: node tests/e2e.cjs <pasta-de-screenshots>   (com supabase local + next rodando na porta 3000)
+const { chromium, devices } = require('playwright');
+const assert = require('assert');
+const BASE = process.env.BASE ?? 'http://localhost:3000';
+const OUT = process.argv[2] ?? '.';
+const PW = 'SenhaForte!123';
+
+async function signup(page, email) {
+  await page.goto(BASE + '/login');
+  await page.getByRole('button', { name: 'Primeiro acesso' }).click();
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel(/Crie uma senha/).fill(PW);
+  await page.getByRole('button', { name: 'Criar minha conta' }).click();
+  await page.getByRole('heading', { name: /Olá/ }).waitFor();
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctxC = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR' });
+  const ctxI = await browser.newContext({ ...devices['iPhone 14'], locale: 'pt-BR', colorScheme: 'dark' });
+  const camila = await ctxC.newPage();
+  const italo = await ctxI.newPage();
+  const errors = [];
+  for (const p of [camila, italo]) p.on('pageerror', (e) => errors.push(e.message));
+
+  // Não convidado não entra
+  await camila.goto(BASE + '/login');
+  await camila.getByRole('button', { name: 'Primeiro acesso' }).click();
+  await camila.getByLabel('E-mail').fill('estranho@example.com');
+  await camila.getByLabel(/Crie uma senha/).fill(PW);
+  await camila.getByRole('button', { name: 'Criar minha conta' }).click();
+  await camila.getByText('não tem permissão').waitFor();
+
+  await signup(camila, 'camilaoliverb@outlook.com.br');
+  await signup(italo, 'italoduartefranco@gmail.com');
+  await camila.screenshot({ path: `${OUT}/01-inicio-vazio.png` });
+
+  // Completar cartão Nubank: fecha 3, vence 10, limite 5.000
+  await camila.getByRole('link', { name: 'Cartões', exact: true }).click();
+  await camila.getByRole('link', { name: /Nubank/ }).click();
+  await camila.getByLabel('Dia do fechamento').fill('3');
+  await camila.getByLabel('Dia do vencimento').fill('10');
+  await camila.getByRole('button', { name: 'Camila' }).click();
+  await camila.getByLabel('Limite total (opcional)').fill('5000');
+  await camila.getByText(/Uma compra feita hoje cai na fatura/).waitFor();
+  await camila.screenshot({ path: `${OUT}/02-editar-cartao.png`, fullPage: true });
+  await camila.getByRole('button', { name: 'Salvar cartão' }).click();
+  await camila.getByText('Fatura atual · fecha').first().waitFor();
+
+  // Nova compra parcelada no Nubank: 600 em 3x
+  await camila.goto(BASE + '/nova-compra');
+  await camila.getByLabel('Valor total (R$)').fill('600');
+  await camila.getByLabel('Descrição').fill('Tênis das crianças');
+  await camila.getByRole('button', { name: 'Nubank' }).click();
+  await camila.getByRole('button', { name: 'Parcelado' }).click();
+  await camila.getByRole('button', { name: 'Mais parcelas' }).click(); // 3
+  await camila.getByRole('button', { name: 'Filhos' }).click();
+  await camila.getByText('3x de R$ 200,00').waitFor();
+  await camila.screenshot({ path: `${OUT}/03-nova-compra.png`, fullPage: true });
+  await camila.getByRole('button', { name: 'Salvar compra' }).click();
+  await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+
+  // Compra no Pix (já paga)
+  await camila.goto(BASE + '/nova-compra');
+  await camila.getByLabel('Valor total (R$)').fill('85,90');
+  await camila.getByLabel('Descrição').fill('Farmácia');
+  await camila.getByRole('button', { name: 'Pix' }).click();
+  await camila.getByRole('button', { name: 'Saúde' }).click();
+  await camila.getByRole('button', { name: 'Salvar compra' }).click();
+  await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+
+  // Contas fixas: Energia dia 16 (R$ 250), Babá dia 31 (R$ 1.200), Internet dia 12 (vencida)
+  async function addFixed(name, value, day) {
+    await camila.goto(BASE + '/contas');
+    await camila.getByRole('button', { name: 'Nova conta fixa' }).click();
+    await camila.getByLabel('Nome').fill(name);
+    await camila.getByLabel('Valor previsto').fill(value);
+    await camila.getByLabel('Dia venc.').fill(day);
+    await camila.getByRole('button', { name: 'Salvar', exact: true }).click();
+    await camila.getByRole('button', { name: new RegExp(name) }).first().waitFor();
+  }
+  await addFixed('Energia', '250', '16');
+  await addFixed('Babá', '1200', '29');
+  await addFixed('Internet', '120', '12');
+  await camila.screenshot({ path: `${OUT}/04-contas.png`, fullPage: true });
+
+  // Italo vê tudo na hora (tempo real), sem recarregar a página
+  await italo.getByTestId('total-15').waitFor();
+  await italo.waitForFunction(() => document.querySelector('[data-testid=total-15]')?.textContent?.includes('1.570,00'), null, { timeout: 15000 }).catch(async (e) => { await italo.screenshot({ path: OUT + '/debug-italo.png', fullPage: true }); console.log('ITALO:', await italo.textContent('main')); throw e; });
+  await italo.screenshot({ path: `${OUT}/05-inicio-italo-escuro.png`, fullPage: true });
+
+  // Italo marca a energia como paga com um toque; Camila vê
+  await italo.getByRole('button', { name: 'Marcar Energia como paga' }).click();
+  await italo.getByText('Energia marcada como paga').waitFor();
+  await camila.goto(BASE + '/');
+  await camila.waitForFunction(() => document.querySelector('[data-testid=total-15]')?.textContent?.includes('1.320,00'), null, { timeout: 15000 });
+  await camila.screenshot({ path: `${OUT}/06-inicio-camila.png`, fullPage: true });
+
+  // Cartão: fatura atual + futuras + limite
+  await camila.goto(BASE + '/cartoes');
+  await camila.getByRole('link', { name: /Nubank/ }).click();
+  await camila.getByText('Próximas faturas').waitFor();
+  await camila.screenshot({ path: `${OUT}/07-cartao.png`, fullPage: true });
+  const body = await camila.textContent('body');
+  assert.ok(body.includes('R$ 4.400,00'), 'limite disponível deveria ser 4.400');
+
+  // Parcelamentos
+  await camila.goto(BASE + '/parcelamentos');
+  await camila.getByText('Parcela 1 de 3').waitFor();
+  await camila.screenshot({ path: `${OUT}/08-parcelamentos.png`, fullPage: true });
+
+  // Mercado: lista compartilhada
+  await italo.goto(BASE + '/mercado');
+  await italo.getByLabel('Novo item').fill('arroz, feijão, café');
+  await italo.getByRole('button', { name: 'Adicionar' }).click();
+  await camila.goto(BASE + '/mercado');
+  await camila.getByText('feijão').waitFor();
+  await camila.getByText('café').click();
+  await italo.waitForFunction(() => [...document.querySelectorAll('.list-item')].some((e) => e.textContent.includes('café') && e.getAttribute('style')?.includes('opacity')), null, { timeout: 15000 });
+  await italo.screenshot({ path: `${OUT}/09-mercado.png`, fullPage: true });
+
+  // Pessoal
+  await italo.goto(BASE + '/nova-compra?escopo=pessoal');
+  await italo.getByLabel('Valor total (R$)').fill('59,90');
+  await italo.getByLabel('Descrição').fill('Corte de cabelo');
+  await italo.getByRole('button', { name: 'Dinheiro' }).click();
+  await italo.getByRole('button', { name: 'Salvar compra' }).click();
+  await italo.waitForURL((u) => !u.pathname.includes('nova-compra'));
+  await italo.goto(BASE + '/pessoal');
+  await italo.getByText('Corte de cabelo').waitFor();
+  await italo.screenshot({ path: `${OUT}/10-pessoal.png`, fullPage: true });
+
+  // Editar e apagar compra
+  await camila.goto(BASE + '/compras');
+  await camila.getByText('Farmácia').click();
+  await camila.getByRole('heading', { name: 'Editar compra' }).waitFor();
+  camila.once('dialog', (d) => d.accept());
+  await camila.getByRole('button', { name: 'Apagar compra' }).click();
+  await camila.waitForURL((u) => u.pathname === '/compras');
+  assert.ok(!(await camila.textContent('body')).includes('Farmácia'));
+
+  await camila.goto(BASE + '/configuracoes');
+  await camila.screenshot({ path: `${OUT}/11-configuracoes.png`, fullPage: true });
+
+  assert.deepEqual(errors, [], 'erros de JavaScript na página: ' + errors.join('\n'));
+  console.log('E2E OK');
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });
