@@ -1,0 +1,43 @@
+/*
+Nome: Suave acolhedor
+Ideia: Tons quentes de terracota e areia, cantos bem arredondados e mais espaço entre as coisas. Lembra casa, calmo para usar todo dia.
+Paleta: terracota #a5461f, areia #fbf6f0, creme #fffdf9
+Fonte: Nunito
+*/
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+:root {
+  --bg: #fbf6f0; --surface: #fffdf9; --surface-2: #f4ebe0; --text: #2b2118; --muted: #6b5a4a;
+  --border: #eadfd2; --primary: #a5461f; --primary-text: #ffffff; --primary-soft: #fde3d3;
+  --radius: 26px; --shadow: 0 2px 10px rgba(120, 72, 30, 0.07);
+}
+:root[data-theme='dark'] {
+  --bg: #1a1410; --surface: #241c16; --surface-2: #30261e; --text: #f7efe6; --muted: #c9b9a8;
+  --border: #3a2e24; --primary: #f0a57a; --primary-text: #2a1208; --primary-soft: #4a2a18;
+}
+body { font-family: 'Nunito', system-ui, sans-serif; }
+.card { padding: 20px; }
+.card + .card, .section { margin-top: 20px; }
+.list { gap: 14px; }
+.list-item { border-radius: 22px; padding: 14px 18px; }
+.status { border-left-width: 0; box-shadow: inset 6px 0 0 var(--gray-bar); }
+.status-soon { box-shadow: inset 6px 0 0 var(--yellow-bar); }
+.status-urgent { box-shadow: inset 6px 0 0 var(--orange-bar); }
+.status-overdue { box-shadow: inset 6px 0 0 var(--red-bar); }
+.status-paid { box-shadow: inset 6px 0 0 var(--green-bar); }
+.btn, .pay-btn { border-radius: 999px; }
+.btn.huge { border-radius: 999px; }
+.stat { border-radius: 18px; padding: 12px; }
+.nav { border-top: 1px solid var(--border); }
+.nav a[aria-current='page'] { font-weight: 900; }
+
+/* ===== Correções da auditoria (iguais nos três modelos) ===== */
+.stat .value[style*='green-bar'] { color: var(--green-fg) !important; }
+.stat .value[style*='orange-bar'], .small[style*='orange-bar'] { color: var(--orange-fg) !important; }
+.pay-btn.done { background: var(--green-fg); border-color: var(--green-fg); color: var(--green-bg); }
+.btn.small { min-height: 44px; min-width: 44px; }
+.legend, .badge, .stat .label, .hint { font-size: 0.875rem; }
+.nav a { font-size: 0.8125rem; }
+
+/* Cartão principal: fundo pêssego suave, sem borda */
+.card.hero { border: none; background: var(--primary-soft); }
+:root[data-theme='dark'] .card.hero .muted { color: #e6d3c3; }

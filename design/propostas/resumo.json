@@ -1,0 +1,36 @@
+{
+  "colunas": [
+    {
+      "id": "atual",
+      "nome": "Atual",
+      "ideia": "Como o app está hoje"
+    },
+    {
+      "id": "modelo-1",
+      "nome": "Clássico confiável",
+      "ideia": "Azul-marinho sóbrio, como um banco: muito legível, contraste alto, cantos discretos e linhas finas. Passa segurança.",
+      "paleta": "azul-marinho #1e3a8a, cinza-gelo #f5f6f8, branco",
+      "fonte": "Inter"
+    },
+    {
+      "id": "modelo-2",
+      "nome": "Moderno vibrante",
+      "ideia": "Roxo com cartões flutuando (sombra), cantos bem redondos e números grandes em destaque. Cara de app novo de banco digital.",
+      "paleta": "roxo #6d28d9, lilás claro #f4f1ff, branco",
+      "fonte": "Plus Jakarta Sans"
+    },
+    {
+      "id": "modelo-3",
+      "nome": "Suave acolhedor",
+      "ideia": "Tons quentes de terracota e areia, cantos bem arredondados e mais espaço entre as coisas. Lembra casa, calmo para usar todo dia.",
+      "paleta": "terracota #a5461f, areia #fbf6f0, creme #fffdf9",
+      "fonte": "Nunito"
+    }
+  ],
+  "contraste": {
+    "atual": 17,
+    "modelo-1": 6,
+    "modelo-2": 6,
+    "modelo-3": 6
+  }
+}

@@ -1,0 +1,44 @@
+/*
+Nome: Moderno vibrante
+Ideia: Roxo com cartões flutuando (sombra), cantos bem redondos e números grandes em destaque. Cara de app novo de banco digital.
+Paleta: roxo #6d28d9, lilás claro #f4f1ff, branco
+Fonte: Plus Jakarta Sans
+*/
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+:root {
+  --bg: #f4f1ff; --surface: #ffffff; --surface-2: #efeafe; --text: #17132b; --muted: #57516f;
+  --border: #e4ddfb; --primary: #6d28d9; --primary-text: #ffffff; --primary-soft: #ede9fe;
+  --radius: 22px; --shadow: 0 6px 20px rgba(76, 29, 149, 0.10), 0 1px 3px rgba(76, 29, 149, 0.08);
+}
+:root[data-theme='dark'] {
+  --bg: #0f0b1e; --surface: #1a1530; --surface-2: #261f44; --text: #f4f2fb; --muted: #b8b0d6;
+  --border: #2f2752; --primary: #b49bfc; --primary-text: #1a1033; --primary-soft: #3b2a6b;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.card, .list-item { border: none; }
+.list-item { border-radius: 18px; box-shadow: var(--shadow); }
+.card.hero { border: none; box-shadow: 0 10px 30px rgba(109, 40, 217, 0.18); }
+.card.hero .num { font-size: 2.6rem; letter-spacing: -0.02em; }
+.stat .value { font-size: clamp(0.95rem, 4vw, 1.15rem); }
+.btn { border-radius: 16px; }
+.btn.primary, .fab { border: none; }
+.fab { box-shadow: 0 10px 24px rgba(109, 40, 217, 0.4); }
+.nav { border-top: none; box-shadow: 0 -4px 20px rgba(76, 29, 149, 0.08); }
+.nav a[aria-current='page'] svg { background: var(--primary-soft); border-radius: 999px; padding: 3px 14px; width: 54px; }
+.progress { height: 12px; }
+
+/* ===== Correções da auditoria (iguais nos três modelos) ===== */
+.stat .value[style*='green-bar'] { color: var(--green-fg) !important; }
+.stat .value[style*='orange-bar'], .small[style*='orange-bar'] { color: var(--orange-fg) !important; }
+.pay-btn.done { background: var(--green-fg); border-color: var(--green-fg); color: var(--green-bg); }
+.btn.small { min-height: 44px; min-width: 44px; }
+.legend, .badge, .stat .label, .hint { font-size: 0.875rem; }
+.nav a { font-size: 0.8125rem; }
+
+/* Cartão principal em destaque: fundo roxo, texto branco */
+.card.hero { background: #5b21b6; }
+.card.hero, .card.hero * { color: #ffffff !important; }
+:root[data-theme='dark'] .card.hero { background: #4c1d95; }
+.card.hero .btn.primary { background: #ffffff; border-color: #ffffff; }
+.card.hero .btn.primary, .card.hero .btn.primary * { color: #4c1d95 !important; }
