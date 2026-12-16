@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useFinanceData, useStore } from '@/lib/store';
 import { cardOverview, cardReady } from '@/lib/finance';
 import { brl } from '@/lib/money';
+import { isLight } from '@/lib/color';
 import { fmtDay } from '@/lib/dates';
 import { Fab, PageHead } from '@/components/ui';
 import { Icon } from '@/components/Icon';
@@ -22,7 +23,7 @@ export default function CardsPage() {
           const o = cardOverview(c, data, s.today);
           return (
             <Link key={c.id} href={ready ? `/cartoes/${c.id}` : `/cartoes/editar?id=${c.id}`} className="list-item" style={{ alignItems: 'flex-start' }}>
-              <div className="card-logo" style={{ background: c.color }}>{c.name.slice(0, 2).toUpperCase()}</div>
+              <div className={`card-logo${isLight(c.color) ? ' claro' : ''}`} style={{ background: c.color }}>{c.name.slice(0, 2).toUpperCase()}</div>
               <div className="grow">
                 <div className="row between">
                   <strong>{c.name}</strong>
@@ -41,7 +42,7 @@ export default function CardsPage() {
                     {o.available != null && <div className="small muted">Limite disponível: {brl(o.available)}</div>}
                   </>
                 ) : (
-                  <div className="small" style={{ color: 'var(--orange-bar)', fontWeight: 700 }}>Toque para informar fechamento e vencimento</div>
+                  <div className="small" style={{ color: 'var(--orange-fg)', fontWeight: 700 }}>Toque para informar fechamento e vencimento</div>
                 )}
               </div>
               <Icon name="chevron" />

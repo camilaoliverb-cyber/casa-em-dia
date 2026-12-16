@@ -61,8 +61,8 @@ export default function Home() {
         </div>
         <div className="stats" style={{ marginTop: 12 }}>
           <div className="stat"><div className="label">Previsto</div><div className="value num">{brl(summary.previsto)}</div></div>
-          <div className="stat"><div className="label">Pago</div><div className="value num" style={{ color: 'var(--green-bar)' }}>{brl(summary.pago)}</div></div>
-          <div className="stat"><div className="label">Pendente</div><div className="value num" style={{ color: summary.pendente > 0 ? 'var(--orange-bar)' : undefined }}>{brl(summary.pendente)}</div></div>
+          <div className="stat"><div className="label">Pago</div><div className="value num" style={{ color: 'var(--green-fg)' }}>{brl(summary.pago)}</div></div>
+          <div className="stat"><div className="label">Pendente</div><div className="value num" style={{ color: summary.pendente > 0 ? 'var(--orange-fg)' : undefined }}>{brl(summary.pendente)}</div></div>
         </div>
         <div className="progress" style={{ marginTop: 12 }} aria-label={`${pct}% pago`}><div style={{ width: `${pct}%` }} /></div>
         <div className="small muted" style={{ marginTop: 4 }}>{pct}% do mês já pago</div>

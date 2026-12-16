@@ -22,3 +22,12 @@ Em dois celulares simulados: Android no modo claro e iPhone no modo escuro.
 | Baixa | Um botão sem nome para leitores de tela | Configurações | Conferir ao aplicar |
 
 As correções de prioridade Alta e Média entram em **qualquer** modelo escolhido.
+
+## Aplicado em 16/12/2026: Modelo 1 "Clássico confiável"
+- Cores azul-marinho (claro e escuro), fonte Inter, cantos discretos, ícone do app em azul-marinho.
+- Todas as correções Alta e Média feitas no código: botão "Paga" legível, valores Pago/Pendente e o aviso dos cartões com
+  tom escuro, sigla do cartão escolhe texto claro ou escuro conforme a cor (`lib/color.ts`), botões pequenos com 44 px,
+  legenda/etiquetas/menu maiores.
+- Nova varredura: 0 problemas de contraste e 0 botões pequenos em todas as telas, nos dois celulares.
+- O "botão sem nome" em Configurações não se repetiu ao conferir manualmente (aconteceu só durante o carregamento).
+- Testes: 26 de unidade, segurança, ponta a ponta: todos passando.

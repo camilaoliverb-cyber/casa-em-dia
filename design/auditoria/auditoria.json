@@ -1,123 +1,43 @@
 {
   "base": "http://localhost:3000",
-  "data": "2026-12-15T13:32:51.572Z",
+  "data": "2026-12-16T19:27:43.746Z",
   "telas": {
     "/": {
       "android-claro": {
         "screenshot": "inicio-android-claro.png",
         "alvosPequenos": [],
         "semNome": [],
-        "contraste": [
-          {
-            "texto": "✓ Paga",
-            "el": "button.pay-btn.done",
-            "contraste": 3.3,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(22, 163, 74)"
-          },
-          {
-            "texto": "R$ 309,90",
-            "el": "div.value.num",
-            "contraste": 2.89,
-            "minimo": 4.5,
-            "cor": "rgb(22, 163, 74)",
-            "fundo": "rgb(238, 240, 243)"
-          },
-          {
-            "texto": "R$ 1.320,00",
-            "el": "div.value.num",
-            "contraste": 2.46,
-            "minimo": 4.5,
-            "cor": "rgb(249, 115, 22)",
-            "fundo": "rgb(238, 240, 243)"
-          }
-        ],
+        "contraste": [],
         "fontesPequenas": [
-          {
-            "texto": "até 15 dias",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "até 3 dias",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "vencida",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "paga",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "Vencida",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Vencida",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Em breve",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Paga",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Previsto",
-            "el": "div.label",
-            "px": 12.8
-          },
-          {
-            "texto": "Pago",
-            "el": "div.label",
-            "px": 12.8
-          },
-          {
-            "texto": "Pendente",
-            "el": "div.label",
-            "px": 12.8
-          },
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(91, 98, 112)",
+            "rgb(75, 85, 99)",
             14
           ],
           [
@@ -129,11 +49,11 @@
             7
           ],
           [
-            "rgb(21, 24, 29)",
-            4
+            "rgb(20, 83, 45)",
+            5
           ],
           [
-            "rgb(20, 83, 45)",
+            "rgb(17, 24, 39)",
             4
           ],
           [
@@ -141,7 +61,7 @@
             4
           ],
           [
-            "fundo rgb(238, 240, 243)",
+            "fundo rgb(236, 239, 243)",
             4
           ],
           [
@@ -149,11 +69,7 @@
             3
           ],
           [
-            "rgb(255, 255, 255)",
-            2
-          ],
-          [
-            "rgb(15, 118, 110)",
+            "rgb(30, 58, 138)",
             2
           ],
           [
@@ -165,7 +81,7 @@
             2
           ],
           [
-            "fundo rgb(15, 118, 110)",
+            "fundo rgb(30, 58, 138)",
             2
           ],
           [
@@ -173,15 +89,19 @@
             1
           ],
           [
-            "rgb(22, 163, 74)",
+            "rgb(220, 252, 231)",
             1
           ],
           [
-            "rgb(249, 115, 22)",
+            "rgb(255, 255, 255)",
             1
           ],
           [
-            "fundo rgb(244, 245, 247)",
+            "rgb(124, 45, 18)",
+            1
+          ],
+          [
+            "fundo rgb(245, 246, 248)",
             1
           ],
           [
@@ -189,11 +109,11 @@
             1
           ],
           [
-            "fundo rgb(22, 163, 74)",
+            "fundo rgb(20, 83, 45)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 412,
         "telaLargura": 412,
         "linksQuebrados": [],
@@ -204,101 +124,37 @@
         "screenshot": "inicio-iphone-escuro.png",
         "alvosPequenos": [],
         "semNome": [],
-        "contraste": [
-          {
-            "texto": "✓ Paga",
-            "el": "button.pay-btn.done",
-            "contraste": 1.74,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(74, 222, 128)"
-          }
-        ],
+        "contraste": [],
         "fontesPequenas": [
-          {
-            "texto": "até 15 dias",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "até 3 dias",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "vencida",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "paga",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "Vencida",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Vencida",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Em breve",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Paga",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Previsto",
-            "el": "div.label",
-            "px": 12.8
-          },
-          {
-            "texto": "Pago",
-            "el": "div.label",
-            "px": 12.8
-          },
-          {
-            "texto": "Pendente",
-            "el": "div.label",
-            "px": 12.8
-          },
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(163, 171, 184)",
+            "rgb(170, 179, 194)",
             14
           ],
           [
@@ -310,11 +166,11 @@
             7
           ],
           [
-            "rgb(241, 243, 246)",
-            4
+            "rgb(187, 247, 208)",
+            5
           ],
           [
-            "rgb(187, 247, 208)",
+            "rgb(243, 244, 246)",
             4
           ],
           [
@@ -322,15 +178,15 @@
             4
           ],
           [
-            "fundo rgb(34, 40, 51)",
+            "fundo rgb(27, 38, 64)",
             4
           ],
           [
-            "fundo rgb(23, 27, 34)",
+            "fundo rgb(18, 27, 46)",
             3
           ],
           [
-            "rgb(45, 212, 191)",
+            "rgb(157, 184, 255)",
             2
           ],
           [
@@ -342,7 +198,7 @@
             2
           ],
           [
-            "fundo rgb(45, 212, 191)",
+            "fundo rgb(157, 184, 255)",
             2
           ],
           [
@@ -350,23 +206,19 @@
             1
           ],
           [
-            "rgb(255, 255, 255)",
+            "rgb(15, 51, 32)",
             1
           ],
           [
-            "rgb(4, 47, 46)",
+            "rgb(11, 18, 32)",
             1
           ],
           [
-            "rgb(74, 222, 128)",
+            "rgb(254, 215, 170)",
             1
           ],
           [
-            "rgb(251, 146, 60)",
-            1
-          ],
-          [
-            "fundo rgb(14, 17, 22)",
+            "fundo rgb(11, 18, 32)",
             1
           ],
           [
@@ -374,11 +226,11 @@
             1
           ],
           [
-            "fundo rgb(74, 222, 128)",
+            "fundo rgb(187, 247, 208)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 390,
         "telaLargura": 390,
         "linksQuebrados": [],
@@ -394,39 +246,34 @@
         "contraste": [],
         "fontesPequenas": [
           {
-            "texto": "15/12/2026",
-            "el": "small.hint",
-            "px": 13.6
-          },
-          {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(21, 24, 29)",
+            "rgb(17, 24, 39)",
             34
           ],
           [
@@ -434,8 +281,12 @@
             30
           ],
           [
-            "rgb(91, 98, 112)",
+            "rgb(75, 85, 99)",
             6
+          ],
+          [
+            "fundo rgb(30, 58, 138)",
+            3
           ],
           [
             "rgb(255, 255, 255)",
@@ -446,23 +297,15 @@
             2
           ],
           [
-            "fundo rgb(15, 118, 110)",
-            2
-          ],
-          [
-            "rgb(15, 118, 110)",
+            "rgb(30, 58, 138)",
             1
           ],
           [
-            "fundo rgb(244, 245, 247)",
+            "fundo rgb(245, 246, 248)",
             1
           ],
           [
             "fundo rgb(245, 158, 11)",
-            1
-          ],
-          [
-            "fundo rgb(30, 58, 138)",
             1
           ],
           [
@@ -504,9 +347,13 @@
           [
             "fundo rgb(219, 39, 119)",
             1
+          ],
+          [
+            "fundo rgb(220, 38, 38)",
+            1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 412,
         "telaLargura": 412,
         "linksQuebrados": [],
@@ -520,51 +367,46 @@
         "contraste": [],
         "fontesPequenas": [
           {
-            "texto": "15/12/2026",
-            "el": "small.hint",
-            "px": 13.6
-          },
-          {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(241, 243, 246)",
+            "rgb(243, 244, 246)",
             35
           ],
           [
-            "fundo rgb(23, 27, 34)",
+            "fundo rgb(18, 27, 46)",
             29
           ],
           [
-            "rgb(163, 171, 184)",
+            "rgb(170, 179, 194)",
             6
           ],
           [
-            "rgb(4, 47, 46)",
+            "rgb(11, 18, 32)",
             2
           ],
           [
@@ -572,11 +414,11 @@
             2
           ],
           [
-            "fundo rgb(45, 212, 191)",
+            "fundo rgb(157, 184, 255)",
             2
           ],
           [
-            "fundo rgb(14, 17, 22)",
+            "fundo rgb(11, 18, 32)",
             1
           ],
           [
@@ -632,7 +474,7 @@
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 390,
         "telaLargura": 390,
         "linksQuebrados": [],
@@ -643,199 +485,71 @@
     "/cartoes": {
       "android-claro": {
         "screenshot": "cartoes-android-claro.png",
-        "alvosPequenos": [
-          {
-            "el": "a.btn.small",
-            "nome": "Novo",
-            "w": 89,
-            "h": 40
-          }
-        ],
+        "alvosPequenos": [],
         "semNome": [],
-        "contraste": [
-          {
-            "texto": "BE",
-            "el": "div.card-logo",
-            "contraste": 2.15,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(245, 158, 11)"
-          },
-          {
-            "texto": "Toque para informar fechamento e vencime",
-            "el": "div.small",
-            "contraste": 2.8,
-            "minimo": 4.5,
-            "cor": "rgb(249, 115, 22)",
-            "fundo": "rgb(255, 255, 255)"
-          },
-          {
-            "texto": "Toque para informar fechamento e vencime",
-            "el": "div.small",
-            "contraste": 2.8,
-            "minimo": 4.5,
-            "cor": "rgb(249, 115, 22)",
-            "fundo": "rgb(255, 255, 255)"
-          },
-          {
-            "texto": "Toque para informar fechamento e vencime",
-            "el": "div.small",
-            "contraste": 2.8,
-            "minimo": 4.5,
-            "cor": "rgb(249, 115, 22)",
-            "fundo": "rgb(255, 255, 255)"
-          },
-          {
-            "texto": "ME",
-            "el": "div.card-logo",
-            "contraste": 2.48,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(0, 177, 234)"
-          },
-          {
-            "texto": "Toque para informar fechamento e vencime",
-            "el": "div.small",
-            "contraste": 2.8,
-            "minimo": 4.5,
-            "cor": "rgb(249, 115, 22)",
-            "fundo": "rgb(255, 255, 255)"
-          },
-          {
-            "texto": "PI",
-            "el": "div.card-logo",
-            "contraste": 2.23,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(17, 199, 111)"
-          },
-          {
-            "texto": "Toque para informar fechamento e vencime",
-            "el": "div.small",
-            "contraste": 2.8,
-            "minimo": 4.5,
-            "cor": "rgb(249, 115, 22)",
-            "fundo": "rgb(255, 255, 255)"
-          },
-          {
-            "texto": "Toque para informar fechamento e vencime",
-            "el": "div.small",
-            "contraste": 2.8,
-            "minimo": 4.5,
-            "cor": "rgb(249, 115, 22)",
-            "fundo": "rgb(255, 255, 255)"
-          },
-          {
-            "texto": "Toque para informar fechamento e vencime",
-            "el": "div.small",
-            "contraste": 2.8,
-            "minimo": 4.5,
-            "cor": "rgb(249, 115, 22)",
-            "fundo": "rgb(255, 255, 255)"
-          }
-        ],
+        "contraste": [],
         "fontesPequenas": [
-          {
-            "texto": "BE",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "CA",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "MA",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "ME",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "NU",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "PI",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "RE",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "RI",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(21, 24, 29)",
-            11
+            "rgb(17, 24, 39)",
+            14
           ],
           [
             "fundo rgb(255, 255, 255)",
             10
           ],
           [
-            "rgb(255, 255, 255)",
-            9
-          ],
-          [
-            "rgb(249, 115, 22)",
+            "rgb(124, 45, 18)",
             7
           ],
           [
-            "rgb(91, 98, 112)",
+            "rgb(255, 255, 255)",
             6
           ],
           [
-            "rgb(15, 118, 110)",
+            "rgb(75, 85, 99)",
+            6
+          ],
+          [
+            "fundo rgb(30, 58, 138)",
+            2
+          ],
+          [
+            "rgb(30, 58, 138)",
             1
           ],
           [
-            "fundo rgb(244, 245, 247)",
+            "fundo rgb(245, 246, 248)",
             1
           ],
           [
             "fundo rgb(245, 158, 11)",
-            1
-          ],
-          [
-            "fundo rgb(30, 58, 138)",
             1
           ],
           [
@@ -861,13 +575,9 @@
           [
             "fundo rgb(228, 0, 43)",
             1
-          ],
-          [
-            "fundo rgb(15, 118, 110)",
-            1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 412,
         "telaLargura": 412,
         "linksQuebrados": [],
@@ -876,139 +586,71 @@
       },
       "iphone-escuro": {
         "screenshot": "cartoes-iphone-escuro.png",
-        "alvosPequenos": [
-          {
-            "el": "a.btn.small",
-            "nome": "Novo",
-            "w": 89,
-            "h": 40
-          }
-        ],
+        "alvosPequenos": [],
         "semNome": [],
-        "contraste": [
-          {
-            "texto": "BE",
-            "el": "div.card-logo",
-            "contraste": 2.15,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(245, 158, 11)"
-          },
-          {
-            "texto": "ME",
-            "el": "div.card-logo",
-            "contraste": 2.48,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(0, 177, 234)"
-          },
-          {
-            "texto": "PI",
-            "el": "div.card-logo",
-            "contraste": 2.23,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(17, 199, 111)"
-          }
-        ],
+        "contraste": [],
         "fontesPequenas": [
-          {
-            "texto": "BE",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "CA",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "MA",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "ME",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "NU",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "PI",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "RE",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
-          {
-            "texto": "RI",
-            "el": "div.card-logo",
-            "px": 12.8
-          },
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(241, 243, 246)",
+            "rgb(243, 244, 246)",
             11
           ],
           [
-            "fundo rgb(23, 27, 34)",
+            "fundo rgb(18, 27, 46)",
             10
           ],
           [
-            "rgb(255, 255, 255)",
-            8
-          ],
-          [
-            "rgb(251, 146, 60)",
+            "rgb(254, 215, 170)",
             7
           ],
           [
-            "rgb(163, 171, 184)",
+            "rgb(170, 179, 194)",
             6
           ],
           [
-            "rgb(4, 47, 46)",
+            "rgb(255, 255, 255)",
+            5
+          ],
+          [
+            "rgb(17, 24, 39)",
+            3
+          ],
+          [
+            "rgb(11, 18, 32)",
             1
           ],
           [
-            "rgb(45, 212, 191)",
+            "rgb(157, 184, 255)",
             1
           ],
           [
-            "fundo rgb(14, 17, 22)",
+            "fundo rgb(11, 18, 32)",
             1
           ],
           [
@@ -1044,11 +686,11 @@
             1
           ],
           [
-            "fundo rgb(45, 212, 191)",
+            "fundo rgb(157, 184, 255)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 390,
         "telaLargura": 390,
         "linksQuebrados": [],
@@ -1066,36 +708,36 @@
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(91, 98, 112)",
+            "rgb(75, 85, 99)",
             9
           ],
           [
-            "rgb(21, 24, 29)",
+            "rgb(17, 24, 39)",
             7
           ],
           [
@@ -1103,7 +745,7 @@
             7
           ],
           [
-            "fundo rgb(15, 118, 110)",
+            "fundo rgb(30, 58, 138)",
             4
           ],
           [
@@ -1111,15 +753,15 @@
             2
           ],
           [
-            "rgb(15, 118, 110)",
+            "rgb(30, 58, 138)",
             1
           ],
           [
-            "fundo rgb(244, 245, 247)",
+            "fundo rgb(245, 246, 248)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 412,
         "telaLargura": 412,
         "linksQuebrados": [],
@@ -1135,60 +777,60 @@
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(163, 171, 184)",
+            "rgb(170, 179, 194)",
             9
           ],
           [
-            "rgb(241, 243, 246)",
+            "rgb(243, 244, 246)",
             7
           ],
           [
-            "fundo rgb(23, 27, 34)",
+            "fundo rgb(18, 27, 46)",
             7
           ],
           [
-            "fundo rgb(45, 212, 191)",
+            "fundo rgb(157, 184, 255)",
             4
           ],
           [
-            "rgb(4, 47, 46)",
+            "rgb(11, 18, 32)",
             2
           ],
           [
-            "rgb(45, 212, 191)",
+            "rgb(157, 184, 255)",
             1
           ],
           [
-            "fundo rgb(14, 17, 22)",
+            "fundo rgb(11, 18, 32)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 390,
         "telaLargura": 390,
         "linksQuebrados": [],
@@ -1199,66 +841,43 @@
     "/pessoal": {
       "android-claro": {
         "screenshot": "pessoal-android-claro.png",
-        "alvosPequenos": [
-          {
-            "el": "button.btn.small",
-            "nome": "Mês anterior",
-            "w": 32,
-            "h": 40
-          },
-          {
-            "el": "button.btn.small",
-            "nome": "Próximo mês",
-            "w": 32,
-            "h": 40
-          }
-        ],
+        "alvosPequenos": [],
         "semNome": [],
         "contraste": [],
         "fontesPequenas": [
           {
-            "texto": "Camila",
-            "el": "div.label",
-            "px": 12.8
-          },
-          {
-            "texto": "Italo",
-            "el": "div.label",
-            "px": 12.8
-          },
-          {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(21, 24, 29)",
+            "rgb(17, 24, 39)",
             7
           ],
           [
-            "rgb(91, 98, 112)",
+            "rgb(75, 85, 99)",
             7
           ],
           [
@@ -1270,23 +889,23 @@
             2
           ],
           [
-            "fundo rgb(238, 240, 243)",
+            "fundo rgb(236, 239, 243)",
             2
           ],
           [
-            "fundo rgb(15, 118, 110)",
+            "fundo rgb(30, 58, 138)",
             2
           ],
           [
-            "rgb(15, 118, 110)",
+            "rgb(30, 58, 138)",
             1
           ],
           [
-            "fundo rgb(244, 245, 247)",
+            "fundo rgb(245, 246, 248)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 412,
         "telaLargura": 412,
         "linksQuebrados": [],
@@ -1295,94 +914,71 @@
       },
       "iphone-escuro": {
         "screenshot": "pessoal-iphone-escuro.png",
-        "alvosPequenos": [
-          {
-            "el": "button.btn.small",
-            "nome": "Mês anterior",
-            "w": 32,
-            "h": 40
-          },
-          {
-            "el": "button.btn.small",
-            "nome": "Próximo mês",
-            "w": 32,
-            "h": 40
-          }
-        ],
+        "alvosPequenos": [],
         "semNome": [],
         "contraste": [],
         "fontesPequenas": [
           {
-            "texto": "Camila",
-            "el": "div.label",
-            "px": 12.8
-          },
-          {
-            "texto": "Italo",
-            "el": "div.label",
-            "px": 12.8
-          },
-          {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(241, 243, 246)",
+            "rgb(243, 244, 246)",
             7
           ],
           [
-            "rgb(163, 171, 184)",
+            "rgb(170, 179, 194)",
             7
           ],
           [
-            "fundo rgb(23, 27, 34)",
+            "fundo rgb(18, 27, 46)",
             6
           ],
           [
-            "rgb(4, 47, 46)",
+            "rgb(11, 18, 32)",
             2
           ],
           [
-            "fundo rgb(34, 40, 51)",
+            "fundo rgb(27, 38, 64)",
             2
           ],
           [
-            "fundo rgb(45, 212, 191)",
+            "fundo rgb(157, 184, 255)",
             2
           ],
           [
-            "rgb(45, 212, 191)",
+            "rgb(157, 184, 255)",
             1
           ],
           [
-            "fundo rgb(14, 17, 22)",
+            "fundo rgb(11, 18, 32)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 390,
         "telaLargura": 390,
         "linksQuebrados": [],
@@ -1393,76 +989,39 @@
     "/contas": {
       "android-claro": {
         "screenshot": "contas-android-claro.png",
-        "alvosPequenos": [
-          {
-            "el": "button.btn.small",
-            "nome": "Mês anterior",
-            "w": 32,
-            "h": 40
-          },
-          {
-            "el": "button.btn.small",
-            "nome": "Próximo mês",
-            "w": 32,
-            "h": 40
-          }
-        ],
+        "alvosPequenos": [],
         "semNome": [],
-        "contraste": [
-          {
-            "texto": "✓ Paga",
-            "el": "button.pay-btn.done",
-            "contraste": 3.3,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(22, 163, 74)"
-          }
-        ],
+        "contraste": [],
         "fontesPequenas": [
-          {
-            "texto": "Vencida",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Paga",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Em breve",
-            "el": "span.badge",
-            "px": 12.8
-          },
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(21, 24, 29)",
+            "rgb(17, 24, 39)",
             21
           ],
           [
@@ -1470,7 +1029,7 @@
             17
           ],
           [
-            "rgb(91, 98, 112)",
+            "rgb(75, 85, 99)",
             10
           ],
           [
@@ -1490,11 +1049,15 @@
             3
           ],
           [
-            "rgb(255, 255, 255)",
-            2
+            "rgb(220, 252, 231)",
+            1
           ],
           [
-            "fundo rgb(244, 245, 247)",
+            "rgb(255, 255, 255)",
+            1
+          ],
+          [
+            "fundo rgb(245, 246, 248)",
             1
           ],
           [
@@ -1506,7 +1069,7 @@
             1
           ],
           [
-            "fundo rgb(22, 163, 74)",
+            "fundo rgb(20, 83, 45)",
             1
           ],
           [
@@ -1514,11 +1077,11 @@
             1
           ],
           [
-            "fundo rgb(15, 118, 110)",
+            "fundo rgb(30, 58, 138)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 412,
         "telaLargura": 412,
         "linksQuebrados": [],
@@ -1527,84 +1090,47 @@
       },
       "iphone-escuro": {
         "screenshot": "contas-iphone-escuro.png",
-        "alvosPequenos": [
-          {
-            "el": "button.btn.small",
-            "nome": "Mês anterior",
-            "w": 32,
-            "h": 40
-          },
-          {
-            "el": "button.btn.small",
-            "nome": "Próximo mês",
-            "w": 32,
-            "h": 40
-          }
-        ],
+        "alvosPequenos": [],
         "semNome": [],
-        "contraste": [
-          {
-            "texto": "✓ Paga",
-            "el": "button.pay-btn.done",
-            "contraste": 1.74,
-            "minimo": 4.5,
-            "cor": "rgb(255, 255, 255)",
-            "fundo": "rgb(74, 222, 128)"
-          }
-        ],
+        "contraste": [],
         "fontesPequenas": [
-          {
-            "texto": "Vencida",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Paga",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Em breve",
-            "el": "span.badge",
-            "px": 12.8
-          },
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(241, 243, 246)",
+            "rgb(243, 244, 246)",
             21
           ],
           [
-            "fundo rgb(23, 27, 34)",
+            "fundo rgb(18, 27, 46)",
             17
           ],
           [
-            "rgb(163, 171, 184)",
+            "rgb(170, 179, 194)",
             10
           ],
           [
@@ -1624,15 +1150,15 @@
             3
           ],
           [
-            "rgb(255, 255, 255)",
+            "rgb(15, 51, 32)",
             1
           ],
           [
-            "rgb(4, 47, 46)",
+            "rgb(11, 18, 32)",
             1
           ],
           [
-            "fundo rgb(14, 17, 22)",
+            "fundo rgb(11, 18, 32)",
             1
           ],
           [
@@ -1644,7 +1170,7 @@
             1
           ],
           [
-            "fundo rgb(74, 222, 128)",
+            "fundo rgb(187, 247, 208)",
             1
           ],
           [
@@ -1652,11 +1178,11 @@
             1
           ],
           [
-            "fundo rgb(45, 212, 191)",
+            "fundo rgb(157, 184, 255)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 390,
         "telaLargura": 390,
         "linksQuebrados": [],
@@ -1672,43 +1198,38 @@
         "contraste": [],
         "fontesPequenas": [
           {
-            "texto": "Parcela 1 de 3",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(21, 24, 29)",
+            "rgb(17, 24, 39)",
             9
           ],
           [
-            "rgb(91, 98, 112)",
+            "rgb(75, 85, 99)",
             9
           ],
           [
@@ -1716,19 +1237,19 @@
             4
           ],
           [
-            "fundo rgb(238, 240, 243)",
+            "fundo rgb(236, 239, 243)",
             3
           ],
           [
-            "rgb(15, 118, 110)",
+            "rgb(30, 58, 138)",
             1
           ],
           [
-            "fundo rgb(244, 245, 247)",
+            "fundo rgb(245, 246, 248)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 412,
         "telaLargura": 412,
         "linksQuebrados": [],
@@ -1742,63 +1263,58 @@
         "contraste": [],
         "fontesPequenas": [
           {
-            "texto": "Parcela 1 de 3",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(241, 243, 246)",
+            "rgb(243, 244, 246)",
             10
           ],
           [
-            "rgb(163, 171, 184)",
+            "rgb(170, 179, 194)",
             9
           ],
           [
-            "fundo rgb(23, 27, 34)",
+            "fundo rgb(18, 27, 46)",
             3
           ],
           [
-            "fundo rgb(34, 40, 51)",
+            "fundo rgb(27, 38, 64)",
             3
           ],
           [
-            "fundo rgb(14, 17, 22)",
+            "fundo rgb(11, 18, 32)",
             1
           ],
           [
-            "fundo rgb(19, 78, 74)",
+            "fundo rgb(35, 52, 92)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 390,
         "telaLargura": 390,
         "linksQuebrados": [],
@@ -1809,33 +1325,10 @@
     "/relatorios": {
       "android-claro": {
         "screenshot": "relatorios-android-claro.png",
-        "alvosPequenos": [
-          {
-            "el": "button.btn.small",
-            "nome": "Mês anterior",
-            "w": 32,
-            "h": 40
-          },
-          {
-            "el": "button.btn.small",
-            "nome": "Próximo mês",
-            "w": 32,
-            "h": 40
-          }
-        ],
+        "alvosPequenos": [],
         "semNome": [],
         "contraste": [],
         "fontesPequenas": [
-          {
-            "texto": "Compras no cartão contam no mês em que a",
-            "el": "p.hint",
-            "px": 13.6
-          },
-          {
-            "texto": "“Contas da casa” são as contas fixas e a",
-            "el": "p.hint",
-            "px": 13.6
-          },
           {
             "texto": "jul/26",
             "el": "span.col-label",
@@ -1865,21 +1358,6 @@
             "texto": "dez/26",
             "el": "span.col-label",
             "px": 12
-          },
-          {
-            "texto": "Parcelas e faturas já lançadas + contas ",
-            "el": "p.hint",
-            "px": 13.6
-          },
-          {
-            "texto": "Cartões e parcelas",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "Contas fixas",
-            "el": "span",
-            "px": 12.8
           },
           {
             "texto": "jan/27",
@@ -1914,36 +1392,36 @@
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(21, 24, 29)",
+            "rgb(17, 24, 39)",
             73
           ],
           [
-            "rgb(91, 98, 112)",
+            "rgb(75, 85, 99)",
             35
           ],
           [
@@ -1959,11 +1437,11 @@
             6
           ],
           [
-            "rgb(15, 118, 110)",
+            "rgb(30, 58, 138)",
             3
           ],
           [
-            "fundo rgb(238, 240, 243)",
+            "fundo rgb(236, 239, 243)",
             3
           ],
           [
@@ -1975,15 +1453,15 @@
             1
           ],
           [
-            "fundo rgb(244, 245, 247)",
+            "fundo rgb(245, 246, 248)",
             1
           ],
           [
-            "fundo rgb(15, 118, 110)",
+            "fundo rgb(30, 58, 138)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 412,
         "telaLargura": 412,
         "linksQuebrados": [],
@@ -1992,33 +1470,10 @@
       },
       "iphone-escuro": {
         "screenshot": "relatorios-iphone-escuro.png",
-        "alvosPequenos": [
-          {
-            "el": "button.btn.small",
-            "nome": "Mês anterior",
-            "w": 32,
-            "h": 40
-          },
-          {
-            "el": "button.btn.small",
-            "nome": "Próximo mês",
-            "w": 32,
-            "h": 40
-          }
-        ],
+        "alvosPequenos": [],
         "semNome": [],
         "contraste": [],
         "fontesPequenas": [
-          {
-            "texto": "Compras no cartão contam no mês em que a",
-            "el": "p.hint",
-            "px": 13.6
-          },
-          {
-            "texto": "“Contas da casa” são as contas fixas e a",
-            "el": "p.hint",
-            "px": 13.6
-          },
           {
             "texto": "jul/26",
             "el": "span.col-label",
@@ -2048,21 +1503,6 @@
             "texto": "dez/26",
             "el": "span.col-label",
             "px": 12
-          },
-          {
-            "texto": "Parcelas e faturas já lançadas + contas ",
-            "el": "p.hint",
-            "px": 13.6
-          },
-          {
-            "texto": "Cartões e parcelas",
-            "el": "span",
-            "px": 12.8
-          },
-          {
-            "texto": "Contas fixas",
-            "el": "span",
-            "px": 12.8
           },
           {
             "texto": "jan/27",
@@ -2097,40 +1537,40 @@
           {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(241, 243, 246)",
+            "rgb(243, 244, 246)",
             74
           ],
           [
-            "rgb(163, 171, 184)",
+            "rgb(170, 179, 194)",
             35
           ],
           [
-            "fundo rgb(23, 27, 34)",
+            "fundo rgb(18, 27, 46)",
             11
           ],
           [
@@ -2142,11 +1582,11 @@
             6
           ],
           [
-            "fundo rgb(34, 40, 51)",
+            "fundo rgb(27, 38, 64)",
             3
           ],
           [
-            "rgb(45, 212, 191)",
+            "rgb(157, 184, 255)",
             2
           ],
           [
@@ -2154,23 +1594,23 @@
             2
           ],
           [
-            "rgb(4, 47, 46)",
+            "rgb(11, 18, 32)",
             1
           ],
           [
-            "fundo rgb(14, 17, 22)",
+            "fundo rgb(11, 18, 32)",
             1
           ],
           [
-            "fundo rgb(19, 78, 74)",
+            "fundo rgb(35, 52, 92)",
             1
           ],
           [
-            "fundo rgb(45, 212, 191)",
+            "fundo rgb(157, 184, 255)",
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 390,
         "telaLargura": 390,
         "linksQuebrados": [],
@@ -2190,49 +1630,34 @@
         "contraste": [],
         "fontesPequenas": [
           {
-            "texto": "Ativo",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Ativo",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Somente e-mails desta lista conseguem cr",
-            "el": "p.hint",
-            "px": 13.6
-          },
-          {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(21, 24, 29)",
+            "rgb(17, 24, 39)",
             35
           ],
           [
@@ -2240,7 +1665,7 @@
             27
           ],
           [
-            "rgb(91, 98, 112)",
+            "rgb(75, 85, 99)",
             12
           ],
           [
@@ -2248,11 +1673,11 @@
             4
           ],
           [
-            "fundo rgb(238, 240, 243)",
+            "fundo rgb(236, 239, 243)",
             3
           ],
           [
-            "rgb(15, 118, 110)",
+            "rgb(30, 58, 138)",
             2
           ],
           [
@@ -2260,7 +1685,7 @@
             2
           ],
           [
-            "fundo rgb(15, 118, 110)",
+            "fundo rgb(30, 58, 138)",
             2
           ],
           [
@@ -2268,7 +1693,7 @@
             2
           ],
           [
-            "fundo rgb(244, 245, 247)",
+            "fundo rgb(245, 246, 248)",
             1
           ],
           [
@@ -2312,7 +1737,7 @@
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 412,
         "telaLargura": 412,
         "linksQuebrados": [],
@@ -2330,57 +1755,42 @@
         "contraste": [],
         "fontesPequenas": [
           {
-            "texto": "Ativo",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Ativo",
-            "el": "span.badge",
-            "px": 12.8
-          },
-          {
-            "texto": "Somente e-mails desta lista conseguem cr",
-            "el": "p.hint",
-            "px": 13.6
-          },
-          {
             "texto": "Início",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Cartões",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mercado",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Pessoal",
             "el": "a",
-            "px": 12
+            "px": 13
           },
           {
             "texto": "Mais",
             "el": "a",
-            "px": 12
+            "px": 13
           }
         ],
         "paleta": [
           [
-            "rgb(241, 243, 246)",
+            "rgb(243, 244, 246)",
             36
           ],
           [
-            "fundo rgb(23, 27, 34)",
+            "fundo rgb(18, 27, 46)",
             26
           ],
           [
-            "rgb(163, 171, 184)",
+            "rgb(170, 179, 194)",
             12
           ],
           [
@@ -2388,15 +1798,15 @@
             4
           ],
           [
-            "fundo rgb(34, 40, 51)",
+            "fundo rgb(27, 38, 64)",
             3
           ],
           [
-            "rgb(4, 47, 46)",
+            "rgb(11, 18, 32)",
             2
           ],
           [
-            "fundo rgb(45, 212, 191)",
+            "fundo rgb(157, 184, 255)",
             2
           ],
           [
@@ -2404,15 +1814,15 @@
             2
           ],
           [
-            "rgb(45, 212, 191)",
+            "rgb(157, 184, 255)",
             1
           ],
           [
-            "fundo rgb(14, 17, 22)",
+            "fundo rgb(11, 18, 32)",
             1
           ],
           [
-            "fundo rgb(19, 78, 74)",
+            "fundo rgb(35, 52, 92)",
             1
           ],
           [
@@ -2452,7 +1862,7 @@
             1
           ]
         ],
-        "fonte": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fonte": "Inter, \"Inter Fallback\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
         "largura": 390,
         "telaLargura": 390,
         "linksQuebrados": [],

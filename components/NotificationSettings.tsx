@@ -110,7 +110,7 @@ export function NotificationSettings() {
       {state === 'on' && (
         <>
           <div className="row between" style={{ marginBottom: 12 }}>
-            <strong style={{ color: 'var(--green-bar)' }}>✓ Ativadas neste celular</strong>
+            <strong style={{ color: 'var(--green-fg)' }}>✓ Ativadas neste celular</strong>
             <button className="btn small" onClick={test}>Enviar teste</button>
           </div>
           <button className="btn block small" onClick={disable} disabled={busy}>Desativar neste celular</button>
