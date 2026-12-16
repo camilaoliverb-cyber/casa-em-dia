@@ -329,6 +329,13 @@ grant execute on function public.my_household() to authenticated, service_role;
 grant execute on function public.ensure_bills(date, date, uuid) to authenticated, service_role;
 revoke all on all tables in schema public from anon;
 
+-- Funções internas: ninguém chama pela API (os gatilhos continuam funcionando)
+revoke execute on function public.check_invite_before_signup() from public, anon, authenticated;
+revoke execute on function public.join_household_after_signup() from public, anon, authenticated;
+-- my_household: só quem está logado (usada nas regras de segurança)
+revoke execute on function public.my_household() from public, anon;
+grant execute on function public.my_household() to authenticated, service_role;
+
 -- >>> supabase/seed.sql
 -- =====================================================================
 -- Casa em Dia - dados iniciais da casa da Camila e do Italo
