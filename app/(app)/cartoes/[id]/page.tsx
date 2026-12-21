@@ -65,8 +65,8 @@ export default function CardDetail() {
           <div className="list">
             {o.future.map((st) => (
               <div key={st.due_date}>
-                <button className="list-item" onClick={() => setOpen(open === st.due_date ? null : st.due_date)}>
-                  <span className="grow">{monthShort(monthKey(st.due_date))} · vence {fmtDay(st.due_date)}</span>
+                <button className="list-item" aria-expanded={open === st.due_date} onClick={() => setOpen(open === st.due_date ? null : st.due_date)}>
+                  <span className="grow">{monthShort(monthKey(st.due_date))} · vence {fmtDay(st.due_date)} <span className="small muted">{open === st.due_date ? '▲' : '▼ ver compras'}</span></span>
                   <strong className="num">{brl(st.amount)}</strong>
                 </button>
                 {open === st.due_date && <StatementItems st={st} />}
@@ -88,6 +88,7 @@ function StatementItems({ st }: { st: StatementInfo | null }) {
   if (st.items.length === 0) return <p className="muted small">Nenhuma compra nesta fatura ainda.</p>;
   return (
     <div className="list" style={{ marginTop: 10 }}>
+      <div className="hint">Toque numa compra para editar, mudar de fatura ou apagar.</div>
       {st.items.map(({ installment: i, purchase: p }) => (
         <Link key={i.id} href={`/nova-compra?id=${i.purchase_id}`} className="list-item">
           <div className="grow">
