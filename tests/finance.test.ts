@@ -65,7 +65,7 @@ describe('telas', () => {
   const today = '2026-12-14';
   const payables = buildPayables(data);
 
-  it('início mostra próximos 15 dias e total a pagar', () => {
+  it('início mostra contas a pagar e total a pagar', () => {
     const { list, total } = upcoming(payables, today);
     expect(list.map((p) => p.title)).toEqual(['Fatura Nubank', 'Energia']); // fatura paga dia 10 (verde) + energia
     expect(total).toBe(250);

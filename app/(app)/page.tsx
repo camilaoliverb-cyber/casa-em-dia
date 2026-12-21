@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useFinanceData, useStore } from '@/lib/store';
 import { buildPayables, cardReady, monthSummary, upcoming } from '@/lib/finance';
-import { monthKey, monthName, monthStart, shiftMonth } from '@/lib/dates';
+import { diffDays, monthEnd, monthKey, monthName, monthStart, shiftMonth } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import { brl } from '@/lib/money';
 import { PayableRow, StatusLegend } from '@/components/ui';
@@ -15,7 +15,8 @@ export default function Home() {
   const { me, today, cards } = s;
   const data = useFinanceData();
   const payables = useMemo(() => buildPayables(data), [data]);
-  const next = useMemo(() => upcoming(payables, today, 15), [payables, today]);
+  // "A pagar neste mês": tudo que vence até o último dia do mês (e o que já venceu sem pagar)
+  const next = useMemo(() => upcoming(payables, today, diffDays(today, monthEnd(monthKey(today)))), [payables, today]);
   // Resumo do mês: começa no mês atual e dá para ver os próximos (e os anteriores)
   const [key, setKey] = useState(monthKey(today));
   useEffect(() => {
@@ -47,7 +48,7 @@ export default function Home() {
       )}
 
       <section className="card hero">
-        <div className="muted" style={{ fontWeight: 700 }}>A pagar nos próximos 15 dias</div>
+        <div className="muted" style={{ fontWeight: 700 }}>A pagar neste mês</div>
         <div className="big num" data-testid="total-15">{brl(next.total)}</div>
         <div className="small muted">
           {pending.length === 0 ? 'Nada pendente. Tudo em dia! 🎉' : `${pending.length} ${pending.length === 1 ? 'conta' : 'contas'}`}
