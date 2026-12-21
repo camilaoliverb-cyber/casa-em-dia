@@ -236,6 +236,26 @@ async function signup(page, email) {
   await camila.goto(BASE + '/cartoes');
   await camila.getByText('Cartão Teste').waitFor();
 
+  // Editar a compra: trocar a fatura e conferir que a escolha não se perde ao editar de novo
+  await camila.getByText('Cartão Teste').click();
+  await camila.getByText('Loja nova').first().click();
+  await camila.waitForURL(/nova-compra\?id=/);
+  const editUrl = camila.url();
+  await camila.getByRole('button', { name: /Vence 15\/02\/2027 \(automática\)/ }).waitFor();
+  await camila.getByRole('button', { name: 'Vence 15/03/2027' }).click();
+  await camila.getByText(/Vai para a fatura que vence em/).filter({ hasText: '15/03/2027' }).waitFor();
+  await camila.getByRole('button', { name: 'Salvar compra' }).click();
+  await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+  await camila.goto(editUrl);
+  await camila.getByRole('button', { name: 'Vence 15/03/2027', pressed: true }).waitFor();
+  await camila.getByLabel('Onde comprou / o que foi').fill('Loja nova 2');
+  await camila.getByRole('button', { name: 'Salvar compra' }).click();
+  await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+  await camila.goto(editUrl);
+  await camila.getByLabel('Onde comprou / o que foi').fill('Loja nova 2');
+  await camila.getByRole('button', { name: 'Vence 15/03/2027', pressed: true }).waitFor();
+  await camila.getByText(/Vai para a fatura que vence em/).filter({ hasText: '15/03/2027' }).waitFor();
+
   assert.deepEqual(errors, [], 'erros de JavaScript na página: ' + errors.join('\n'));
   console.log('E2E OK');
   await browser.close();

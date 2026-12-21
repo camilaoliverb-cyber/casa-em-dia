@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { buildInstallments, statementFor } from '@/lib/finance';
@@ -44,7 +44,7 @@ function NewPurchase() {
   const [due, setDue] = useState('');
   const [newCardName, setNewCardName] = useState('');
   const [fatura, setFatura] = useState<string | null>(null); // vencimento escolhido; null = automático
-  const [showFaturas, setShowFaturas] = useState(false);
+  const prevCardRef = useRef<string | null | undefined>(undefined);
   // Pix, dinheiro, boleto: pagar depois (com vencimento) ou já pago
   const [when, setWhen] = useState<'depois' | 'pago'>('depois');
   const [payDate, setPayDate] = useState(s.today);
@@ -87,8 +87,12 @@ function NewPurchase() {
     const d = nextCardDates(savedCard, s.today);
     setClosing(d.closing);
     setDue(d.due);
-    if (!editing || savedCard?.id !== editing.card_id) setFatura(null);
-    setShowFaturas(false);
+    // Só volta para a fatura automática quando a pessoa troca de cartão
+    // (ao abrir uma compra para editar, mantém a fatura que foi escolhida)
+    const id = isNewCard ? 'novo' : savedCard?.id ?? null;
+    const prev = prevCardRef.current;
+    prevCardRef.current = id;
+    if (prev !== undefined && prev !== id && !(editing && id === editing.card_id && prev === null)) setFatura(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedCard?.id, isNewCard]);
 
@@ -300,15 +304,12 @@ function NewPurchase() {
             ) : (
               <span>Já conta como <strong>pago</strong> em {fmtDate(date)}</span>
             )}
-            {method === 'card' && faturaOptions.length > 0 && !showFaturas && (
-              <div><button type="button" className="link-btn" onClick={() => setShowFaturas(true)}>Caiu em outra fatura? Trocar</button></div>
-            )}
           </div>
         )}
 
-        {method === 'card' && showFaturas && faturaOptions.length > 0 && (
+        {method === 'card' && faturaOptions.length > 0 && (
           <div className="field">
-            <span>Em qual fatura entra?</span>
+            <span>Em qual fatura entra? (toque para trocar)</span>
             <Chips
               value={chosenDue ?? autoDue}
               onChange={(v) => setFatura(v === autoDue ? null : v)}
