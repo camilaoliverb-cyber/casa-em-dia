@@ -145,7 +145,7 @@ async function signup(page, email) {
   await camila.getByText('Farmácia').click();
   await camila.getByRole('heading', { name: 'Editar compra' }).waitFor();
   camila.once('dialog', (d) => d.accept());
-  await camila.getByRole('button', { name: 'Apagar compra' }).click();
+  await camila.getByRole('button', { name: 'Excluir compra' }).click();
   await camila.waitForURL((u) => u.pathname === '/compras');
   assert.ok(!(await camila.textContent('body')).includes('Farmácia'));
 
@@ -172,9 +172,10 @@ async function signup(page, email) {
   assert.equal(totalMes, 'R$ 1.629,90', 'total de dezembro: ' + totalMes); // 250+1200+120 contas + 59,90 pessoal
   await camila.screenshot({ path: `${OUT}/12-relatorios.png`, fullPage: true });
   const [download] = await Promise.all([camila.waitForEvent('download'), camila.getByRole('button', { name: /Baixar planilha/ }).click()]);
-  const csv = require('fs').readFileSync(await download.path(), 'utf8');
-  assert.ok(csv.startsWith('\uFEFFVencimento;O que será pago;Categoria'), 'cabeçalho da planilha');
-  assert.ok(csv.includes('Energia;Contas da casa'.split(';')[0]));
+  assert.ok(download.suggestedFilename().endsWith('.xlsx'), 'planilha .xlsx: ' + download.suggestedFilename());
+  await download.saveAs(OUT + '/relatorio.xlsx');
+  const xlsx = require('fs').readFileSync(OUT + '/relatorio.xlsx');
+  assert.equal(xlsx.subarray(0, 2).toString(), 'PK', 'arquivo Excel válido');
   await italo.goto(BASE + '/relatorios');
   await italo.getByText('Por categoria').waitFor();
   await italo.screenshot({ path: `${OUT}/13-relatorios-escuro.png`, fullPage: true });
@@ -255,6 +256,37 @@ async function signup(page, email) {
   await camila.getByLabel('Onde comprou / o que foi').fill('Loja nova 2');
   await camila.getByRole('button', { name: 'Vence 15/03/2027', pressed: true }).waitFor();
   await camila.getByText(/Vai para a fatura que vence em/).filter({ hasText: '15/03/2027' }).waitFor();
+
+  // Ajustar valor e vencimento de cada parcela
+  await camila.goto(editUrl);
+  await camila.getByRole('button', { name: 'Parcelado' }).click();
+  await camila.getByRole('button', { name: 'Mudar valor ou vencimento de cada parcela' }).click();
+  await camila.getByLabel('Parcela 1 (R$)').fill('70');
+  await camila.getByLabel('Parcela 2 (R$)').fill('20');
+  await camila.getByRole('button', { name: 'Salvar compra' }).click();
+  await camila.getByText(/A soma das parcelas .* está diferente/).waitFor();
+  await camila.getByLabel('Parcela 2 (R$)').fill('30');
+  await camila.getByLabel('Fatura da parcela 2').selectOption('2027-05-15');
+  await camila.getByRole('button', { name: 'Salvar compra' }).click();
+  await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+  await camila.goto(editUrl);
+  await camila.getByLabel('Fatura da parcela 2').waitFor();
+  assert.equal(await camila.getByLabel('Fatura da parcela 2').inputValue(), '2027-05-15');
+  assert.equal(await camila.getByLabel('Parcela 1 (R$)').inputValue(), '70,00');
+  assert.equal(await camila.getByLabel('Parcela 2 (R$)').inputValue(), '30,00');
+
+  // Excluir a compra pelo botão do topo e depois o cartão
+  camila.once('dialog', (d) => d.accept());
+  await camila.getByRole('button', { name: 'Excluir', exact: true }).click();
+  await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+  await camila.goto(BASE + '/cartoes');
+  await camila.getByText('Cartão Teste').click();
+  await camila.getByRole('link', { name: 'Editar' }).click();
+  camila.once('dialog', (d) => d.accept());
+  await camila.getByRole('button', { name: 'Excluir', exact: true }).click();
+  await camila.waitForURL((u) => u.pathname.endsWith('/cartoes'));
+  await camila.waitForTimeout(1000);
+  assert.equal(await camila.getByText('Cartão Teste').count(), 0, 'cartão excluído ainda aparece');
 
   assert.deepEqual(errors, [], 'erros de JavaScript na página: ' + errors.join('\n'));
   console.log('E2E OK');

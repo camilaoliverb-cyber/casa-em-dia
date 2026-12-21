@@ -136,3 +136,26 @@ export function toCSV(rows: SpendRow[], categories: Category[], name: (id: strin
   );
   return '﻿' + [header.join(';'), ...lines].join('\r\n');
 }
+
+/** Linhas da planilha Excel (.xlsx): cabeçalho + lançamentos. Datas como Date (UTC) e valores como número. */
+export const SHEET_HEADER = ['Vencimento', 'O que será pago', 'Categoria', 'Forma de pagamento', 'Parcela', 'Quem comprou', 'Tipo', 'Valor (R$)', 'Data do pagamento', 'Status'];
+export function toSheetRows(rows: SpendRow[], categories: Category[], name: (id: string) => string) {
+  const cats = new Map(categories.map((c) => [c.id, c.name]));
+  const asDate = (iso: string | null) => {
+    if (!iso) return null;
+    const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d));
+  };
+  return rows.map((r) => [
+    asDate(r.date),
+    r.description,
+    cats.get(r.category_id ?? '') ?? '',
+    r.payment,
+    r.installment,
+    r.person ? name(r.person) : 'Casa',
+    r.scope === 'pessoal' ? 'Pessoal' : 'Casa',
+    Math.round(r.amount * 100) / 100,
+    asDate(r.paid_at),
+    r.paid ? 'Pago' : 'Pendente',
+  ] as const);
+}

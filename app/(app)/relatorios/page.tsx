@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { useFinanceData, useStore } from '@/lib/store';
-import { byCategory, byPayment, byPerson, forecast, monthlyTotals, spendRows, toCSV } from '@/lib/reports';
+import { byCategory, byPayment, byPerson, forecast, monthlyTotals, spendRows } from '@/lib/reports';
+import { buildXlsx, deliverFile } from '@/lib/excel';
 import { brl, sum } from '@/lib/money';
 import { fmtDay, monthKey, monthName, monthShort, shiftMonth } from '@/lib/dates';
 import { MonthPicker, PageHead, Segmented } from '@/components/ui';
@@ -33,17 +34,19 @@ export default function Relatorios() {
   const avg = sum(history.slice(0, -1).map((h) => h.amount)) / 5;
   const next = useMemo(() => forecast(data, s.recurring_bills, shiftMonth(monthKey(s.today), 1), 6), [data, s.recurring_bills, s.today]);
 
-  function exportCSV() {
-    const csv = toCSV(rows, s.categories, s.memberName);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `casa-em-dia-${month}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const [exporting, setExporting] = useState(false);
+  async function exportXlsx() {
+    setExporting(true);
+    try {
+      const blob = await buildXlsx(rows, s.categories, s.memberName, monthName(month));
+      const r = await deliverFile(blob, `casa-em-dia-${month}.xlsx`);
+      if (r === 'downloaded') s.toast('Planilha baixada (veja em Downloads)');
+    } catch (err) {
+      console.error(err);
+      alert('Não deu para gerar a planilha. Tente de novo.');
+    } finally {
+      setExporting(false);
+    }
   }
 
   return (
@@ -122,9 +125,10 @@ export default function Relatorios() {
 
       <section className="card">
         <h2>Lançamentos do mês</h2>
-        <button className="btn primary block" onClick={exportCSV} disabled={rows.length === 0}>
-          <Icon name="upload" /> Baixar planilha (Excel)
+        <button className="btn primary block" onClick={exportXlsx} disabled={rows.length === 0 || exporting}>
+          <Icon name="upload" /> {exporting ? 'Gerando planilha…' : 'Baixar planilha (Excel)'}
         </button>
+        {rows.length === 0 && <p className="hint">Sem lançamentos neste mês. Troque o mês lá em cima.</p>}
         <details style={{ marginTop: 8 }}>
           <summary className="link-btn" style={{ display: 'inline-block' }}>Ver os {rows.length} lançamentos</summary>
           <table className="data">

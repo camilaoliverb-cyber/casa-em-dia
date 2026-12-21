@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { buildInstallments, statementFor } from '@/lib/finance';
 import { brl, moneyInput, parseMoney } from '@/lib/money';
-import { fmtDate, makeDate, parse } from '@/lib/dates';
+import { fmtDate, makeDate, monthKey, parse, shiftMonth } from '@/lib/dates';
 import { deletePurchase, savePurchase } from '@/lib/actions';
 import { supabase, errorMessage } from '@/lib/supabase';
 import { Chips, Field, MoneyInput, PageHead, Segmented } from '@/components/ui';
@@ -48,6 +48,9 @@ function NewPurchase() {
   // Pix, dinheiro, boleto: pagar depois (com vencimento) ou já pago
   const [when, setWhen] = useState<'depois' | 'pago'>('depois');
   const [payDate, setPayDate] = useState(s.today);
+  // Parcelas ajustadas à mão (valor e vencimento de cada uma); null = cálculo automático
+  const [custom, setCustom] = useState<{ amount: string; due: string }[] | null>(null);
+  const customInit = useRef<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -133,6 +136,49 @@ function NewPurchase() {
     }
   }, [method, value, n, date, card, firstDue, payLater]);
 
+  // Ao abrir uma compra que teve parcelas ajustadas à mão, mostra os valores e datas que estão salvos
+  const existing = useMemo(
+    () => (editing ? s.installments.filter((i) => i.purchase_id === editing.id).sort((a, b) => a.number - b.number) : []),
+    [editing, s.installments],
+  );
+  useEffect(() => {
+    if (!editing || !preview || customInit.current === editing.id) return;
+    customInit.current = editing.id;
+    const differs =
+      existing.length === preview.length &&
+      existing.some((e, i) => Math.round(Number(e.amount) * 100) !== Math.round(preview[i].amount * 100) || e.due_date !== preview[i].due_date);
+    if (differs) setCustom(existing.map((e) => ({ amount: moneyInput(Number(e.amount)), due: e.due_date })));
+  }, [editing, preview, existing]);
+  // Mudou o número de parcelas: volta para o cálculo automático
+  useEffect(() => {
+    if (custom && custom.length !== n) setCustom(null);
+  }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function startCustom() {
+    if (!preview) return;
+    const same = existing.length === preview.length;
+    setCustom(preview.map((r, i) => ({
+      amount: moneyInput(same && editing ? Number(existing[i].amount) : r.amount),
+      due: same && editing ? existing[i].due_date : r.due_date,
+    })));
+  }
+  function setCustomAt(i: number, patch: Partial<{ amount: string; due: string }>) {
+    setCustom((c) => c && c.map((row, k) => (k === i ? { ...row, ...patch } : row)));
+  }
+  const customTotal = custom ? custom.reduce((t, r) => t + (parseMoney(r.amount) || 0), 0) : 0;
+  // Vencimentos possíveis de uma parcela no cartão: as faturas dele
+  const cardDueOptions = useMemo(() => {
+    if (!card?.due_day) return [];
+    const base = monthKey(s.today);
+    const opts = new Set<string>();
+    for (let k = -6; k <= 30; k++) {
+      const { y, m } = parse(`${shiftMonth(base, k)}-01`);
+      opts.add(makeDate(y, m, card.due_day));
+    }
+    custom?.forEach((r) => r.due && opts.add(r.due));
+    return [...opts].sort();
+  }, [card?.due_day, s.today, custom]);
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setError('');
@@ -143,6 +189,12 @@ function NewPurchase() {
     if (method === 'card' && !dates.filled) return setError('Informe quando o cartão fecha e quando vence.');
     if (method === 'card' && !dates.valid) return setError('O vencimento precisa ser depois do fechamento (até 2 meses depois).');
     if (payLater && !payDate) return setError('Informe a data do vencimento.');
+    if (custom) {
+      if (custom.some((r) => !(parseMoney(r.amount) > 0))) return setError('Informe o valor de todas as parcelas.');
+      if (custom.some((r) => !r.due)) return setError('Informe o vencimento de todas as parcelas.');
+      if (Math.round(customTotal * 100) !== Math.round(value * 100))
+        return setError(`A soma das parcelas (${brl(customTotal)}) está diferente do valor total (${brl(value)}). Corrija uma delas.`);
+    }
     setBusy(true);
     try {
       const sb = supabase();
@@ -175,6 +227,7 @@ function NewPurchase() {
         },
         method === 'card' ? useCard : null,
         editing?.id,
+        custom?.map((r) => ({ amount: parseMoney(r.amount), due_date: r.due })),
       );
       await s.reload('cards', 'purchases', 'installments');
       s.toast(editing ? 'Compra atualizada' : 'Compra salva!');
@@ -220,7 +273,11 @@ function NewPurchase() {
 
   return (
     <main className="page">
-      <PageHead title={editing ? 'Editar compra' : 'Nova compra'} back />
+      <PageHead
+        title={editing ? 'Editar compra' : 'Nova compra'}
+        back
+        right={editing ? <button type="button" className="btn small danger" onClick={remove} disabled={busy}>Excluir</button> : undefined}
+      />
       <form onSubmit={save}>
         <Field label="Valor total (R$)">
           <MoneyInput big value={amount} onChange={setAmount} />
@@ -287,7 +344,7 @@ function NewPurchase() {
           </div>
         )}
 
-        {preview && (
+        {preview && !custom && (
           <div className="card" style={{ marginBottom: 16, background: 'var(--surface-2)' }}>
             {preview.length > 1 ? (
               <>
@@ -307,7 +364,7 @@ function NewPurchase() {
           </div>
         )}
 
-        {method === 'card' && faturaOptions.length > 0 && (
+        {method === 'card' && !custom && faturaOptions.length > 0 && (
           <div className="field">
             <span>Em qual fatura entra? (toque para trocar)</span>
             <Chips
@@ -315,6 +372,47 @@ function NewPurchase() {
               onChange={(v) => setFatura(v === autoDue ? null : v)}
               options={faturaOptions.map((d) => ({ value: d, label: `Vence ${fmtDate(d)}${d === autoDue ? ' (automática)' : ''}` }))}
             />
+          </div>
+        )}
+
+        {preview && !custom && (
+          <button type="button" className="btn block" style={{ marginBottom: 16 }} onClick={startCustom}>
+            {preview.length > 1 ? 'Mudar valor ou vencimento de cada parcela' : 'Mudar valor ou vencimento'}
+          </button>
+        )}
+        {custom && (
+          <div className="card section" style={{ marginBottom: 16, background: 'var(--surface-2)' }}>
+            <div className="row between" style={{ marginBottom: 8 }}>
+              <strong>{custom.length > 1 ? 'Parcelas' : 'Pagamento'}</strong>
+              <button type="button" className="link-btn" onClick={() => setCustom(null)}>Voltar ao automático</button>
+            </div>
+            {custom.map((r, i) => (
+              <div key={i} className="row" style={{ gap: 8, alignItems: 'flex-end' }}>
+                <div style={{ width: 110 }}>
+                  <Field label={custom.length > 1 ? `Parcela ${i + 1} (R$)` : 'Valor (R$)'}>
+                    <MoneyInput value={r.amount} onChange={(v) => setCustomAt(i, { amount: v })} />
+                  </Field>
+                </div>
+                <div className="grow">
+                  {method === 'card' ? (
+                    <label className="field">
+                      <span>{custom.length > 1 ? `Fatura da parcela ${i + 1}` : 'Fatura'}</span>
+                      <select className="input" value={r.due} onChange={(e) => setCustomAt(i, { due: e.target.value })}>
+                        {cardDueOptions.map((d) => <option key={d} value={d}>Vence {fmtDate(d)}</option>)}
+                      </select>
+                    </label>
+                  ) : (
+                    <Field label={custom.length > 1 ? `Vencimento da parcela ${i + 1}` : 'Vencimento'}>
+                      <input className="input" type="date" value={r.due} onChange={(e) => setCustomAt(i, { due: e.target.value })} />
+                    </Field>
+                  )}
+                </div>
+              </div>
+            ))}
+            <div className="small" style={{ color: Math.round(customTotal * 100) === Math.round((value || 0) * 100) ? 'var(--green-fg)' : 'var(--danger)' }}>
+              Soma das parcelas: <strong>{brl(customTotal)}</strong>
+              {Math.round(customTotal * 100) !== Math.round((value || 0) * 100) && <> · valor total: {brl(value || 0)}</>}
+            </div>
           </div>
         )}
 
@@ -336,7 +434,7 @@ function NewPurchase() {
         {error && <div className="error-box" role="alert">{error}</div>}
         <button className="btn primary block huge" disabled={busy}>{busy ? 'Salvando…' : 'Salvar compra'}</button>
         {editing && (
-          <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={remove} disabled={busy}>Apagar compra</button>
+          <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={remove} disabled={busy}>Excluir compra</button>
         )}
         {editing && (
           <p className="small muted center">Lançada por {s.memberName(editing.created_by)}</p>

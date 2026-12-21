@@ -40,8 +40,10 @@ export type PurchaseInput = {
   notes: string | null;
 };
 
-/** Cria ou atualiza uma compra e (re)gera as parcelas. */
-export async function savePurchase(input: PurchaseInput, card: Card | null, id?: string) {
+export type CustomInstallment = { amount: number; due_date: string };
+
+/** Cria ou atualiza uma compra e (re)gera as parcelas. `custom` troca valor e vencimento de cada parcela. */
+export async function savePurchase(input: PurchaseInput, card: Card | null, id?: string, custom?: CustomInstallment[] | null) {
   const sb = supabase();
   const rows = buildInstallments({
     amount: input.amount,
@@ -52,6 +54,9 @@ export async function savePurchase(input: PurchaseInput, card: Card | null, id?:
     firstDue: input.first_due_date,
     payLater: input.pay_later,
   });
+  if (custom && custom.length === rows.length) {
+    rows.forEach((r, i) => { r.amount = custom[i].amount; r.due_date = custom[i].due_date; });
+  }
   let purchaseId = id;
   if (id) {
     // Guarda quais parcelas de boleto já estavam pagas, para não perder isso ao editar

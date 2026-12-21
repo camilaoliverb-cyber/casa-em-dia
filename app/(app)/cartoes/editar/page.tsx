@@ -84,9 +84,27 @@ function EditCard() {
     router.replace('/cartoes');
   }
 
+  const hasPurchases = !!card && s.purchases.some((p) => p.card_id === card.id);
+  async function removeCard() {
+    if (!card) return;
+    if (hasPurchases) {
+      alert(`O cartão ${card.name} tem compras lançadas. Exclua as compras dele primeiro, ou use "Esconder cartão".`);
+      return;
+    }
+    if (!confirm(`Excluir o cartão ${card.name}?`)) return;
+    const res = await supabase().from('cards').delete().eq('id', card.id);
+    if (res.error) return setError(errorMessage(res.error));
+    await s.reload('cards');
+    router.replace('/cartoes');
+  }
+
   return (
     <main className="page">
-      <PageHead title={card ? `Editar ${card.name}` : 'Novo cartão'} back />
+      <PageHead
+        title={card ? `Editar ${card.name}` : 'Novo cartão'}
+        back
+        right={card ? <button type="button" className="btn small danger" onClick={removeCard}>Excluir</button> : undefined}
+      />
       <form onSubmit={save}>
         <Field label="Nome do cartão">
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Nubank" />
@@ -129,6 +147,7 @@ function EditCard() {
         {error && <div className="error-box">{error}</div>}
         <button className="btn primary block huge" disabled={busy}>Salvar cartão</button>
         {card && <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={archive}>Esconder cartão</button>}
+        {card && <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={removeCard}>Excluir cartão</button>}
       </form>
     </main>
   );
