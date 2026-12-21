@@ -4,9 +4,9 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore } from '@/lib/store';
-import { buildInstallments, cardReady } from '@/lib/finance';
+import { buildInstallments, cardReady, statementFor } from '@/lib/finance';
 import { brl, moneyInput, parseMoney } from '@/lib/money';
-import { fmtDate } from '@/lib/dates';
+import { fmtDate, makeDate, parse } from '@/lib/dates';
 import { deletePurchase, savePurchase } from '@/lib/actions';
 import { errorMessage } from '@/lib/supabase';
 import { Chips, Field, MoneyInput, PageHead, Segmented } from '@/components/ui';
@@ -36,6 +36,7 @@ function NewPurchase() {
   const [count, setCount] = useState(2);
   const [boughtBy, setBoughtBy] = useState(s.me!.user_id);
   const [scope, setScope] = useState<'casa' | 'pessoal'>(params.get('escopo') === 'pessoal' ? 'pessoal' : 'casa');
+  const [fatura, setFatura] = useState<string | null>(null); // vencimento escolhido; null = automático
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -54,6 +55,7 @@ function NewPurchase() {
       setCount(Math.max(2, editing.installments_count));
       setBoughtBy(editing.bought_by ?? s.me!.user_id);
       setScope(editing.scope);
+      setFatura(editing.first_due_date ?? null);
     } else {
       const cat = params.get('categoria');
       if (cat) setCategoryId(s.categories.find((c) => c.name.toLowerCase() === cat.toLowerCase())?.id ?? null);
@@ -67,15 +69,26 @@ function NewPurchase() {
   const n = canInstall && parcelado === 'parcelado' ? count : 1;
   const value = parseMoney(amount);
 
+  // Fatura: a automática (pelo fechamento do cartão) e as vizinhas, para a pessoa poder escolher
+  const autoDue = method === 'card' && card && cardReady(card) ? statementFor(date, card.closing_day!, card.due_day!).dueDate : null;
+  const faturaOptions = useMemo(() => {
+    if (!autoDue || !card) return [];
+    const { y, m } = parse(autoDue);
+    const opts = [-1, 0, 1, 2, 3].map((k) => makeDate(y, m + k, card.due_day!));
+    if (fatura && !opts.includes(fatura)) opts.push(fatura);
+    return opts.sort();
+  }, [autoDue, card, fatura]);
+  const chosenDue = method === 'card' && fatura && fatura !== autoDue ? fatura : null;
+
   const preview = useMemo(() => {
     if (!method || Number.isNaN(value) || value <= 0) return null;
     if (method === 'card' && !cardReady(card)) return null;
     try {
-      return buildInstallments({ amount: value, count: n, purchaseDate: date, method, card });
+      return buildInstallments({ amount: value, count: n, purchaseDate: date, method, card, firstDue: chosenDue });
     } catch {
       return null;
     }
-  }, [method, value, n, date, card]);
+  }, [method, value, n, date, card, chosenDue]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -95,6 +108,7 @@ function NewPurchase() {
           method,
           card_id: card?.id ?? null,
           installments_count: n,
+          first_due_date: chosenDue,
           bought_by: boughtBy,
           scope,
           notes: null,
@@ -181,6 +195,18 @@ function NewPurchase() {
                 <span className="muted">parcelas</span>
               </div>
             )}
+          </div>
+        )}
+
+        {faturaOptions.length > 0 && (
+          <div className="field">
+            <span>Em qual fatura entra?</span>
+            <Chips
+              value={chosenDue ?? autoDue}
+              onChange={(v) => setFatura(v === autoDue ? null : v)}
+              options={faturaOptions.map((d) => ({ value: d, label: `Vence ${fmtDate(d)}${d === autoDue ? ' (automática)' : ''}` }))}
+            />
+            <span className="hint">A automática segue o dia de fechamento do cartão. Mude se o banco colocou em outra fatura.</span>
           </div>
         )}
 

@@ -52,13 +52,15 @@ export function buildInstallments(input: {
   purchaseDate: string;
   method: Method;
   card?: Pick<Card, 'id' | 'closing_day' | 'due_day'> | null;
+  /** Vencimento escolhido para a 1ª parcela (cartão). Vazio = automático. */
+  firstDue?: string | null;
 }): NewInstallment[] {
   const n = Math.max(1, Math.floor(input.count));
   const values = splitAmount(input.amount, n);
   if (input.method === 'card') {
     const card = input.card;
     if (!card || !card.closing_day || !card.due_day) throw new Error('Cartão sem dia de fechamento/vencimento');
-    const first = statementFor(input.purchaseDate, card.closing_day, card.due_day).dueDate;
+    const first = input.firstDue || statementFor(input.purchaseDate, card.closing_day, card.due_day).dueDate;
     const { y, m } = parse(first);
     return values.map((amount, i) => ({
       number: i + 1,

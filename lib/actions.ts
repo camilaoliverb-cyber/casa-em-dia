@@ -33,6 +33,7 @@ export type PurchaseInput = {
   method: Method;
   card_id: string | null;
   installments_count: number;
+  first_due_date: string | null;
   bought_by: string;
   scope: 'casa' | 'pessoal';
   notes: string | null;
@@ -47,6 +48,7 @@ export async function savePurchase(input: PurchaseInput, card: Card | null, id?:
     purchaseDate: input.purchase_date,
     method: input.method,
     card,
+    firstDue: input.method === 'card' ? input.first_due_date : null,
   });
   let purchaseId = id;
   if (id) {

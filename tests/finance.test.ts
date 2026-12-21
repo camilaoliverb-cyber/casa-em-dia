@@ -106,3 +106,13 @@ describe('formatos', () => {
     expect(relativeDays(-2)).toBe('venceu há 2 dias');
   });
 });
+
+describe('fatura escolhida', () => {
+  it('usa o vencimento escolhido para a 1ª parcela e segue mês a mês', () => {
+    const card = { id: 'c', closing_day: 1, due_day: 5 };
+    const auto = buildInstallments({ amount: 300, count: 3, purchaseDate: '2026-12-18', method: 'card', card });
+    expect(auto.map((i) => i.due_date)).toEqual(['2027-01-05', '2027-02-05', '2027-03-05']);
+    const escolhida = buildInstallments({ amount: 300, count: 3, purchaseDate: '2026-12-18', method: 'card', card, firstDue: '2027-02-05' });
+    expect(escolhida.map((i) => i.due_date)).toEqual(['2027-02-05', '2027-03-05', '2027-04-05']);
+  });
+});

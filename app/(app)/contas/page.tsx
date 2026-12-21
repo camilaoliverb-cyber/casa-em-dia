@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useFinanceData, useStore } from '@/lib/store';
 import { buildPayables } from '@/lib/finance';
 import { brl, moneyInput, parseMoney, sum } from '@/lib/money';
-import { monthKey, monthName, monthStart, shiftMonth, makeDate, parse } from '@/lib/dates';
+import { fmtDate, monthKey, monthName, monthStart, monthEnd, shiftMonth, parse } from '@/lib/dates';
 import { supabase, errorMessage } from '@/lib/supabase';
 import { Chips, Empty, Field, MoneyInput, MonthPicker, PageHead, PayableRow } from '@/components/ui';
 import { Icon } from '@/components/Icon';
@@ -132,6 +132,10 @@ function EditForm({ editing, month, onClose }: { editing: NonNullable<Editing>; 
   const [name, setName] = useState(t?.name ?? b?.description ?? (isTemplate ? editing.name ?? '' : ''));
   const [amount, setAmount] = useState(moneyInput(t?.expected_amount ?? b?.amount ?? null));
   const [day, setDay] = useState(String(t?.due_day ?? (b ? parse(b.due_date).d : '')));
+  // Conta do mês: data completa (dia, mês e ano)
+  const [dueDate, setDueDate] = useState(b?.due_date ?? (month === monthKey(s.today) ? s.today : monthStart(month)));
+  // Conta fixa: a partir de qual mês começa
+  const [start, setStart] = useState(monthKey(t?.start_month ?? monthStart(month < monthKey(s.today) ? monthKey(s.today) : month)));
   const [categoryId, setCategoryId] = useState<string | null>(t?.category_id ?? b?.category_id ?? initialCat);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -162,22 +166,22 @@ function EditForm({ editing, month, onClose }: { editing: NonNullable<Editing>; 
     const value = amount ? parseMoney(amount) : 0;
     const d = Number(day);
     if (!name.trim()) return setError('Informe o nome da conta.');
-    if (!(d >= 1 && d <= 31)) return setError('Informe o dia do vencimento (1 a 31).');
+    if (isTemplate && !(d >= 1 && d <= 31)) return setError('Informe o dia do vencimento (1 a 31).');
+    if (!isTemplate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return setError('Informe a data do vencimento.');
     if (Number.isNaN(value)) return setError('Valor inválido.');
     await run(async () => {
       if (isTemplate) {
-        const row = { name: name.trim(), expected_amount: value, due_day: d, category_id: categoryId };
+        const row = { name: name.trim(), expected_amount: value, due_day: d, category_id: categoryId, start_month: monthStart(start) };
         if (t) {
           ok(await sb.from('recurring_bills').update(row).eq('id', t.id));
           // Atualiza as contas ainda não pagas deste mês em diante
           ok(await sb.from('bills').delete().eq('recurring_bill_id', t.id).is('paid_at', null).gte('due_date', thisMonth));
         } else {
-          ok(await sb.from('recurring_bills').insert({ ...row, start_month: thisMonth }));
+          ok(await sb.from('recurring_bills').insert(row));
         }
-        ok(await sb.rpc('ensure_bills', { p_from: thisMonth, p_to: monthStart(shiftMonth(monthKey(s.today), 2)) }));
+        ok(await sb.rpc('ensure_bills', { p_from: thisMonth, p_to: monthStart(shiftMonth(start > monthKey(s.today) ? start : monthKey(s.today), 2)) }));
       } else {
-        const { y, m } = parse(b ? b.due_date : monthStart(month));
-        const row = { description: name.trim(), amount: value, due_date: makeDate(y, m, d), category_id: categoryId };
+        const row = { description: name.trim(), amount: value, due_date: dueDate, category_id: categoryId };
         if (b) ok(await sb.from('bills').update(row).eq('id', b.id));
         else ok(await sb.from('bills').insert(row));
       }
@@ -213,8 +217,31 @@ function EditForm({ editing, month, onClose }: { editing: NonNullable<Editing>; 
       <Field label="Nome"><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <div className="grow"><Field label={isTemplate ? 'Valor previsto' : 'Valor'}><MoneyInput value={amount} onChange={setAmount} /></Field></div>
-        <div style={{ width: 110 }}><Field label="Dia venc."><input className="input" inputMode="numeric" value={day} onChange={(e) => setDay(e.target.value.replace(/\D/g, '').slice(0, 2))} /></Field></div>
+        {isTemplate && <div style={{ width: 110 }}><Field label="Dia venc."><input className="input" inputMode="numeric" value={day} onChange={(e) => setDay(e.target.value.replace(/\D/g, '').slice(0, 2))} /></Field></div>}
       </div>
+      {!isTemplate && (
+        <Field label="Vencimento" hint={b?.recurring_bill_id ? `${fmtDate(dueDate)} · conta fixa: muda só o dia dentro deste mês` : fmtDate(dueDate)}>
+          <input
+            className="input"
+            type="date"
+            value={dueDate}
+            min={b?.recurring_bill_id ? monthStart(monthKey(b.due_date)) : undefined}
+            max={b?.recurring_bill_id ? monthEnd(monthKey(b.due_date)) : undefined}
+            onChange={(e) => e.target.value && setDueDate(e.target.value)}
+          />
+        </Field>
+      )}
+      {isTemplate && (
+        <div className="field"><span>Começa em</span>
+          <Chips
+            value={start}
+            onChange={setStart}
+            options={[...new Set([monthKey(t?.start_month ?? s.today), ...[0, 1, 2, 3].map((k) => shiftMonth(monthKey(s.today), k))])]
+              .sort()
+              .map((k) => ({ value: k, label: monthName(k) }))}
+          />
+        </div>
+      )}
       <div className="field"><span>Categoria</span>
         <Chips value={categoryId} onChange={setCategoryId} options={s.categories.filter((c) => !c.archived).map((c) => ({ value: c.id, label: c.name, color: c.color }))} />
       </div>
