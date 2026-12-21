@@ -1,6 +1,6 @@
 import { addMonths, diffDays, makeDate, monthKey, parse } from './dates';
 import { sum } from './money';
-import type { Bill, Card, Installment, Method, Purchase, StatementPayment } from './types';
+import { METHOD_LABEL, type Bill, type Card, type Installment, type Method, type Purchase, type StatementPayment } from './types';
 
 // ---------------------------------------------------------------------
 // Fatura do cartão
@@ -57,8 +57,10 @@ export function buildInstallments(input: {
   purchaseDate: string;
   method: Method;
   card?: Pick<Card, 'id' | 'closing_day' | 'due_day' | 'due_offset'> | null;
-  /** Vencimento escolhido para a 1ª parcela (cartão). Vazio = automático. */
+  /** Vencimento escolhido para a 1ª parcela. Cartão: a fatura; outros: a data de pagamento. Vazio = automático. */
   firstDue?: string | null;
+  /** Pix/dinheiro/débito para pagar depois (fica "a pagar" no Início). Boleto é sempre a pagar. */
+  payLater?: boolean;
 }): NewInstallment[] {
   const n = Math.max(1, Math.floor(input.count));
   const values = splitAmount(input.amount, n);
@@ -75,9 +77,10 @@ export function buildInstallments(input: {
       paid_at: null,
     }));
   }
-  if (input.method === 'boleto') {
-    // Boleto/carnê: 1ª parcela na data informada, as demais a cada mês. Ficam "a pagar".
-    return values.map((amount, i) => ({ number: i + 1, amount, due_date: addMonths(input.purchaseDate, i), card_id: null, paid_at: null }));
+  if (input.method === 'boleto' || input.payLater) {
+    // Pagamento futuro (boleto, Pix ou dinheiro depois): 1ª no vencimento informado, as demais a cada mês. Ficam "a pagar".
+    const base = input.firstDue || input.purchaseDate;
+    return values.map((amount, i) => ({ number: i + 1, amount, due_date: addMonths(base, i), card_id: null, paid_at: null }));
   }
   // Pix, dinheiro, débito: já pago no dia (parcelado aqui não faz sentido, mas tratamos mês a mês)
   return values.map((amount, i) => {
@@ -141,12 +144,13 @@ export function buildPayables(data: Data): Payable[] {
       statements.set(k, s);
     } else {
       const p = purchaseById.get(i.purchase_id);
-      if (!p || p.method !== 'boleto') continue;
+      if (!p || (p.method !== 'boleto' && !p.pay_later)) continue;
+      const how = METHOD_LABEL[p.method] ?? 'Boleto';
       out.push({
         key: `i:${i.id}`,
         kind: 'installment',
         title: p.description,
-        subtitle: p.installments_count > 1 ? `Parcela ${i.number} de ${p.installments_count}` : 'Boleto',
+        subtitle: p.installments_count > 1 ? `${how} · parcela ${i.number} de ${p.installments_count}` : how,
         due_date: i.due_date,
         amount: Number(i.amount),
         paid: !!i.paid_at,
@@ -211,8 +215,9 @@ export function monthSummary(payables: Payable[], data: Data, key: string) {
   const purchaseById = new Map(data.purchases.map((p) => [p.id, p]));
   const direct = data.installments.filter((i) => {
     if (i.card_id || monthKey(i.due_date) !== key) return false;
-    const m = purchaseById.get(i.purchase_id)?.method;
-    return m === 'pix' || m === 'cash' || m === 'debit';
+    const p = purchaseById.get(i.purchase_id);
+    // Pix/dinheiro "pagar depois" já entram como conta a pagar (payables)
+    return !!p && !p.pay_later && (p.method === 'pix' || p.method === 'cash' || p.method === 'debit');
   });
   const previsto = sum([...inMonth.map((p) => p.amount), ...direct.map((i) => i.amount)]);
   const pago = sum([...inMonth.filter((p) => p.paid).map((p) => p.amount), ...direct.filter((i) => i.paid_at).map((i) => i.amount)]);

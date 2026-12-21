@@ -1,16 +1,16 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore } from '@/lib/store';
-import { buildInstallments, cardReady, statementFor } from '@/lib/finance';
+import { buildInstallments, statementFor } from '@/lib/finance';
 import { brl, moneyInput, parseMoney } from '@/lib/money';
 import { fmtDate, makeDate, parse } from '@/lib/dates';
 import { deletePurchase, savePurchase } from '@/lib/actions';
-import { errorMessage } from '@/lib/supabase';
+import { supabase, errorMessage } from '@/lib/supabase';
 import { Chips, Field, MoneyInput, PageHead, Segmented } from '@/components/ui';
-import type { Method } from '@/lib/types';
+import { CardDates, cardFieldsFromDates, nextCardDates } from '@/components/CardDates';
+import type { Card, Method } from '@/lib/types';
 
 export default function Page() {
   return (
@@ -19,6 +19,9 @@ export default function Page() {
     </Suspense>
   );
 }
+
+const NEW_CARD = 'novo-cartao';
+const CARD_COLORS = ['#820ad1', '#11c76f', '#00b1ea', '#1e3a8a', '#e4002b', '#e6007e', '#f59e0b', '#334155'];
 
 function NewPurchase() {
   const s = useStore();
@@ -31,12 +34,20 @@ function NewPurchase() {
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(s.today);
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [pay, setPay] = useState<string | null>(null); // "card:<id>" | método
+  const [pay, setPay] = useState<string | null>(null); // "card:<id>" | NEW_CARD | método
   const [parcelado, setParcelado] = useState<'avista' | 'parcelado'>('avista');
   const [count, setCount] = useState(2);
   const [boughtBy, setBoughtBy] = useState(s.me!.user_id);
   const [scope, setScope] = useState<'casa' | 'pessoal'>(params.get('escopo') === 'pessoal' ? 'pessoal' : 'casa');
+  // Cartão: datas de fechamento e vencimento (podem ser ajustadas aqui mesmo)
+  const [closing, setClosing] = useState('');
+  const [due, setDue] = useState('');
+  const [newCardName, setNewCardName] = useState('');
   const [fatura, setFatura] = useState<string | null>(null); // vencimento escolhido; null = automático
+  const [showFaturas, setShowFaturas] = useState(false);
+  // Pix, dinheiro, boleto: pagar depois (com vencimento) ou já pago
+  const [when, setWhen] = useState<'depois' | 'pago'>('depois');
+  const [payDate, setPayDate] = useState(s.today);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -55,7 +66,11 @@ function NewPurchase() {
       setCount(Math.max(2, editing.installments_count));
       setBoughtBy(editing.bought_by ?? s.me!.user_id);
       setScope(editing.scope);
-      setFatura(editing.first_due_date ?? null);
+      setFatura(editing.method === 'card' ? editing.first_due_date ?? null : null);
+      const later = editing.method === 'boleto' || !!editing.pay_later;
+      setWhen(later ? 'depois' : 'pago');
+      const first = s.installments.filter((i) => i.purchase_id === editing.id).sort((a, b) => a.number - b.number)[0];
+      setPayDate(later ? editing.first_due_date ?? first?.due_date ?? editing.purchase_date : editing.purchase_date);
     } else {
       const cat = params.get('categoria');
       if (cat) setCategoryId(s.categories.find((c) => c.name.toLowerCase() === cat.toLowerCase())?.id ?? null);
@@ -63,14 +78,37 @@ function NewPurchase() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing?.id]);
 
-  const method: Method | null = pay ? (pay.startsWith('card:') ? 'card' : (pay as Method)) : null;
-  const card = pay?.startsWith('card:') ? s.cardById.get(pay.slice(5)) ?? null : null;
-  const canInstall = method === 'card' || method === 'boleto';
+  const isNewCard = pay === NEW_CARD;
+  const method: Method | null = pay ? (pay.startsWith('card:') || isNewCard ? 'card' : (pay as Method)) : null;
+  const savedCard = pay?.startsWith('card:') ? s.cardById.get(pay.slice(5)) ?? null : null;
+
+  // Ao escolher um cartão, mostra as datas da próxima fatura dele
+  useEffect(() => {
+    const d = nextCardDates(savedCard, s.today);
+    setClosing(d.closing);
+    setDue(d.due);
+    if (!editing || savedCard?.id !== editing.card_id) setFatura(null);
+    setShowFaturas(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedCard?.id, isNewCard]);
+
+  const dates = cardFieldsFromDates(closing, due);
+  // Cartão "em uso" para os cálculos: o salvo com as datas da tela, ou o novo
+  const card: Pick<Card, 'id' | 'closing_day' | 'due_day' | 'due_offset'> | null =
+    method === 'card' && dates.valid
+      ? { id: savedCard?.id ?? 'novo', closing_day: dates.closing_day, due_day: dates.due_day, due_offset: dates.due_offset }
+      : null;
+  const datesChanged =
+    !!savedCard && dates.valid &&
+    (savedCard.closing_day !== dates.closing_day || savedCard.due_day !== dates.due_day || (savedCard.due_offset ?? null) !== dates.due_offset);
+
+  const payLater = method !== 'card' && (method === 'boleto' || when === 'depois');
+  const canInstall = method === 'card' || payLater;
   const n = canInstall && parcelado === 'parcelado' ? count : 1;
   const value = parseMoney(amount);
 
   // Fatura: a automática (pelo fechamento do cartão) e as vizinhas, para a pessoa poder escolher
-  const autoDue = method === 'card' && card && cardReady(card) ? statementFor(date, card.closing_day!, card.due_day!, card.due_offset).dueDate : null;
+  const autoDue = card ? statementFor(date, card.closing_day!, card.due_day!, card.due_offset).dueDate : null;
   const faturaOptions = useMemo(() => {
     if (!autoDue || !card) return [];
     const { y, m } = parse(autoDue);
@@ -79,26 +117,43 @@ function NewPurchase() {
     return opts.sort();
   }, [autoDue, card, fatura]);
   const chosenDue = method === 'card' && fatura && fatura !== autoDue ? fatura : null;
+  const firstDue = method === 'card' ? chosenDue : payLater ? payDate : null;
 
   const preview = useMemo(() => {
     if (!method || Number.isNaN(value) || value <= 0) return null;
-    if (method === 'card' && !cardReady(card)) return null;
+    if (method === 'card' && !card) return null;
     try {
-      return buildInstallments({ amount: value, count: n, purchaseDate: date, method, card, firstDue: chosenDue });
+      return buildInstallments({ amount: value, count: n, purchaseDate: date, method, card, firstDue, payLater });
     } catch {
       return null;
     }
-  }, [method, value, n, date, card, chosenDue]);
+  }, [method, value, n, date, card, firstDue, payLater]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     if (Number.isNaN(value) || value <= 0) return setError('Informe o valor da compra.');
-    if (!description.trim()) return setError('Escreva uma descrição (ex.: "Farmácia").');
-    if (!method) return setError('Escolha como foi pago.');
-    if (method === 'card' && !cardReady(card)) return setError(`Antes, informe o dia de fechamento e de vencimento do cartão ${card?.name}.`);
+    if (!description.trim()) return setError('Escreva onde comprou ou o que foi (ex.: "Farmácia").');
+    if (!method) return setError('Escolha como vai pagar.');
+    if (isNewCard && !newCardName.trim()) return setError('Escreva o nome do cartão novo.');
+    if (method === 'card' && !dates.filled) return setError('Informe quando o cartão fecha e quando vence.');
+    if (method === 'card' && !dates.valid) return setError('O vencimento precisa ser depois do fechamento (até 2 meses depois).');
+    if (payLater && !payDate) return setError('Informe a data do vencimento.');
     setBusy(true);
     try {
+      const sb = supabase();
+      const cardFields = { closing_day: dates.closing_day, due_day: dates.due_day, due_offset: dates.due_offset };
+      let useCard: Card | null = savedCard;
+      if (isNewCard) {
+        const color = CARD_COLORS[s.cards.length % CARD_COLORS.length];
+        const res = await sb.from('cards').insert({ name: newCardName.trim(), holder_user_id: s.me!.user_id, color, ...cardFields }).select('*').single();
+        if (res.error) throw res.error;
+        useCard = res.data as Card;
+      } else if (savedCard && (datesChanged || !savedCard.closing_day || !savedCard.due_day)) {
+        const res = await sb.from('cards').update(cardFields).eq('id', savedCard.id);
+        if (res.error) throw res.error;
+        useCard = { ...savedCard, ...cardFields };
+      }
       await savePurchase(
         {
           description: description.trim(),
@@ -106,17 +161,18 @@ function NewPurchase() {
           purchase_date: date,
           category_id: categoryId,
           method,
-          card_id: card?.id ?? null,
+          card_id: method === 'card' ? useCard?.id ?? null : null,
           installments_count: n,
-          first_due_date: chosenDue,
+          first_due_date: firstDue,
+          pay_later: payLater,
           bought_by: boughtBy,
           scope,
           notes: null,
         },
-        card,
+        method === 'card' ? useCard : null,
         editing?.id,
       );
-      await s.reload('purchases', 'installments');
+      await s.reload('cards', 'purchases', 'installments');
       s.toast(editing ? 'Compra atualizada' : 'Compra salva!');
       router.back();
     } catch (err) {
@@ -149,6 +205,15 @@ function NewPurchase() {
     );
   }
 
+  const methodOptions = [
+    ...cards.map((c) => ({ value: `card:${c.id}`, label: c.name, color: c.color })),
+    { value: NEW_CARD, label: '+ Outro cartão' },
+    { value: 'pix', label: 'Pix' },
+    { value: 'cash', label: 'Dinheiro' },
+    { value: 'boleto', label: 'Boleto / carnê' },
+    ...(editing?.method === 'debit' ? [{ value: 'debit', label: 'Débito' }] : []),
+  ];
+
   return (
     <main className="page">
       <PageHead title={editing ? 'Editar compra' : 'Nova compra'} back />
@@ -156,7 +221,7 @@ function NewPurchase() {
         <Field label="Valor total (R$)">
           <MoneyInput big value={amount} onChange={setAmount} />
         </Field>
-        <Field label="Descrição">
+        <Field label="Onde comprou / o que foi">
           <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Farmácia, tênis do Pedro…" autoCapitalize="sentences" />
         </Field>
         <Field label="Data da compra" hint={fmtDate(date)}>
@@ -164,24 +229,44 @@ function NewPurchase() {
         </Field>
 
         <div className="field">
-          <span>Como pagou?</span>
-          <Chips
-            value={pay}
-            onChange={setPay}
-            options={[
-              ...cards.map((c) => ({ value: `card:${c.id}`, label: c.name, color: c.color })),
-              { value: 'pix', label: 'Pix' },
-              { value: 'cash', label: 'Dinheiro' },
-              { value: 'debit', label: 'Débito' },
-              { value: 'boleto', label: 'Boleto / carnê' },
-            ]}
-          />
-          {method === 'card' && card && !cardReady(card) && (
-            <div className="info-box" style={{ marginTop: 8 }}>
-              O cartão {card.name} ainda não tem dia de fechamento e vencimento. <Link href={`/cartoes/editar?id=${card.id}`} style={{ textDecoration: 'underline' }}>Completar agora</Link>
-            </div>
-          )}
+          <span>Como vai pagar?</span>
+          <Chips value={pay} onChange={setPay} options={methodOptions} />
         </div>
+
+        {/* Cartão: datas de fechamento e vencimento aqui mesmo */}
+        {method === 'card' && (
+          <div className="card section" style={{ marginBottom: 16, background: 'var(--surface-2)' }}>
+            {isNewCard && (
+              <Field label="Nome do cartão">
+                <input className="input" value={newCardName} onChange={(e) => setNewCardName(e.target.value)} placeholder="Ex.: Itaú, C&A…" />
+              </Field>
+            )}
+            <CardDates closing={closing} due={due} onClosing={setClosing} onDue={setDue} />
+            <p className="hint" style={{ marginTop: -6 }}>
+              {isNewCard || !savedCard?.closing_day
+                ? 'Veja no app do cartão quando a próxima fatura fecha e quando vence. Fica guardado para as próximas compras.'
+                : datesChanged
+                  ? 'As datas novas ficam guardadas no cartão ao salvar.'
+                  : 'Datas da próxima fatura deste cartão. Se mudou, é só corrigir.'}
+            </p>
+          </div>
+        )}
+
+        {/* Pix, dinheiro, boleto: pagar depois ou já pago */}
+        {method && method !== 'card' && (
+          <div className="field">
+            {method !== 'boleto' && (
+              <Segmented value={when} onChange={setWhen} options={[{ value: 'depois', label: 'Pagar depois' }, { value: 'pago', label: 'Já paguei' }]} />
+            )}
+            {payLater && (
+              <div style={{ marginTop: 12 }}>
+                <Field label={n > 1 ? 'Vencimento da 1ª parcela' : 'Vencimento'} hint={fmtDate(payDate)}>
+                  <input className="input" type="date" value={payDate} onChange={(e) => setPayDate(e.target.value || s.today)} />
+                </Field>
+              </div>
+            )}
+          </div>
+        )}
 
         {canInstall && (
           <div className="field">
@@ -198,18 +283,6 @@ function NewPurchase() {
           </div>
         )}
 
-        {faturaOptions.length > 0 && (
-          <div className="field">
-            <span>Em qual fatura entra?</span>
-            <Chips
-              value={chosenDue ?? autoDue}
-              onChange={(v) => setFatura(v === autoDue ? null : v)}
-              options={faturaOptions.map((d) => ({ value: d, label: `Vence ${fmtDate(d)}${d === autoDue ? ' (automática)' : ''}` }))}
-            />
-            <span className="hint">A automática segue o dia de fechamento do cartão. Mude se o banco colocou em outra fatura.</span>
-          </div>
-        )}
-
         {preview && (
           <div className="card" style={{ marginBottom: 16, background: 'var(--surface-2)' }}>
             {preview.length > 1 ? (
@@ -222,11 +295,25 @@ function NewPurchase() {
               </>
             ) : method === 'card' ? (
               <span>Vai para a fatura que vence em <strong>{fmtDate(preview[0].due_date)}</strong></span>
-            ) : method === 'boleto' ? (
-              <span>Vence em <strong>{fmtDate(preview[0].due_date)}</strong> (aparece no Início)</span>
+            ) : payLater ? (
+              <span>Fica <strong>a pagar</strong> em {fmtDate(preview[0].due_date)} (aparece no Início)</span>
             ) : (
               <span>Já conta como <strong>pago</strong> em {fmtDate(date)}</span>
             )}
+            {method === 'card' && faturaOptions.length > 0 && !showFaturas && (
+              <div><button type="button" className="link-btn" onClick={() => setShowFaturas(true)}>Caiu em outra fatura? Trocar</button></div>
+            )}
+          </div>
+        )}
+
+        {method === 'card' && showFaturas && faturaOptions.length > 0 && (
+          <div className="field">
+            <span>Em qual fatura entra?</span>
+            <Chips
+              value={chosenDue ?? autoDue}
+              onChange={(v) => setFatura(v === autoDue ? null : v)}
+              options={faturaOptions.map((d) => ({ value: d, label: `Vence ${fmtDate(d)}${d === autoDue ? ' (automática)' : ''}` }))}
+            />
           </div>
         )}
 

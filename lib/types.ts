@@ -25,6 +25,8 @@ export type Purchase = {
   card_id: string | null;
   installments_count: number;
   first_due_date?: string | null;
+  /** Pix/dinheiro para pagar depois (aparece como conta a pagar) */
+  pay_later?: boolean;
   bought_by: string | null;
   scope: 'casa' | 'pessoal';
   notes: string | null;

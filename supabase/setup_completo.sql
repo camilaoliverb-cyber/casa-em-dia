@@ -381,6 +381,10 @@ grant execute on function public.ensure_bills(date, date, uuid) to authenticated
 -- Meses entre o fechamento e o vencimento da fatura (0 = mesmo mês). Vazio = deduzido pelos dias.
 alter table public.cards add column if not exists due_offset smallint check (due_offset between 0 and 2);
 
+-- >>> supabase/migrations/20261221000006_pagar_depois.sql
+-- Pix ou dinheiro para pagar depois: aparece como conta a pagar no Início
+alter table public.purchases add column if not exists pay_later boolean not null default false;
+
 -- >>> supabase/seed.sql
 -- =====================================================================
 -- Casa em Dia - dados iniciais da casa da Camila e do Italo

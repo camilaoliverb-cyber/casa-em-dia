@@ -188,11 +188,12 @@ function EditForm({ editing, month, onClose }: { editing: NonNullable<Editing>; 
     });
   }
 
-  async function stopTemplate() {
-    if (!t || !confirm(`Parar de lançar "${t.name}" todo mês? As contas já pagas continuam no histórico.`)) return;
+  // Apaga a conta fixa: some de todos os meses; as que já foram pagas continuam no histórico
+  async function deleteTemplate(id: string, nome: string) {
+    if (!confirm(`Apagar a conta fixa "${nome}"? Ela some de todos os meses. As que já foram pagas continuam no histórico.`)) return;
     await run(async () => {
-      ok(await sb.from('recurring_bills').update({ active: false }).eq('id', t.id));
-      ok(await sb.from('bills').delete().eq('recurring_bill_id', t.id).is('paid_at', null).gte('due_date', thisMonth));
+      ok(await sb.from('recurring_bills').update({ active: false }).eq('id', id));
+      ok(await sb.from('bills').delete().eq('recurring_bill_id', id).is('paid_at', null));
     });
   }
 
@@ -247,8 +248,11 @@ function EditForm({ editing, month, onClose }: { editing: NonNullable<Editing>; 
       </div>
       {error && <div className="error-box">{error}</div>}
       <button className="btn primary block huge" disabled={busy}>Salvar</button>
-      {t && <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={stopTemplate} disabled={busy}>Parar de lançar todo mês</button>}
-      {b && <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={removeBill} disabled={busy}>{b.recurring_bill_id ? 'Não tem neste mês' : 'Apagar conta'}</button>}
+      {t && <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={() => deleteTemplate(t.id, t.name)} disabled={busy}>Apagar conta fixa</button>}
+      {b && <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={removeBill} disabled={busy}>{b.recurring_bill_id ? 'Tirar só deste mês' : 'Apagar conta'}</button>}
+      {b?.recurring_bill_id && (
+        <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={() => deleteTemplate(b.recurring_bill_id!, b.description)} disabled={busy}>Apagar conta fixa (todos os meses)</button>
+      )}
     </form>
   );
 }

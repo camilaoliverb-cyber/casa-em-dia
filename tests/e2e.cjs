@@ -58,7 +58,7 @@ async function signup(page, email) {
   // Nova compra parcelada no Nubank: 600 em 3x
   await camila.goto(BASE + '/nova-compra');
   await camila.getByLabel('Valor total (R$)').fill('600');
-  await camila.getByLabel('Descrição').fill('Tênis das crianças');
+  await camila.getByLabel('Onde comprou / o que foi').fill('Tênis das crianças');
   await camila.getByRole('button', { name: 'Nubank' }).click();
   await camila.getByRole('button', { name: 'Parcelado' }).click();
   await camila.getByRole('button', { name: 'Mais parcelas' }).click(); // 3
@@ -71,8 +71,9 @@ async function signup(page, email) {
   // Compra no Pix (já paga)
   await camila.goto(BASE + '/nova-compra');
   await camila.getByLabel('Valor total (R$)').fill('85,90');
-  await camila.getByLabel('Descrição').fill('Farmácia');
+  await camila.getByLabel('Onde comprou / o que foi').fill('Farmácia');
   await camila.getByRole('button', { name: 'Pix' }).click();
+  await camila.getByRole('button', { name: 'Já paguei' }).click();
   await camila.getByRole('button', { name: 'Saúde' }).click();
   await camila.getByRole('button', { name: 'Salvar compra' }).click();
   await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
@@ -130,8 +131,9 @@ async function signup(page, email) {
   // Pessoal
   await italo.goto(BASE + '/nova-compra?escopo=pessoal');
   await italo.getByLabel('Valor total (R$)').fill('59,90');
-  await italo.getByLabel('Descrição').fill('Corte de cabelo');
+  await italo.getByLabel('Onde comprou / o que foi').fill('Corte de cabelo');
   await italo.getByRole('button', { name: 'Dinheiro' }).click();
+  await italo.getByRole('button', { name: 'Já paguei' }).click();
   await italo.getByRole('button', { name: 'Salvar compra' }).click();
   await italo.waitForURL((u) => !u.pathname.includes('nova-compra'));
   await italo.goto(BASE + '/pessoal');
@@ -154,9 +156,10 @@ async function signup(page, email) {
   for (const [desc, val, date, cat] of [['Mercado outubro', '780', '2026-10-15', 'Supermercado'], ['Mercado novembro', '920,50', '2026-11-10', 'Supermercado'], ['Cinema', '120', '2026-11-22', 'Lazer']]) {
     await camila.goto(BASE + '/nova-compra');
     await camila.getByLabel('Valor total (R$)').fill(val);
-    await camila.getByLabel('Descrição').fill(desc);
+    await camila.getByLabel('Onde comprou / o que foi').fill(desc);
     await camila.getByLabel('Data da compra').fill(date);
     await camila.getByRole('button', { name: 'Pix' }).click();
+  await camila.getByRole('button', { name: 'Já paguei' }).click();
     await camila.getByRole('button', { name: cat }).click();
     await camila.getByRole('button', { name: 'Salvar compra' }).click();
     await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
@@ -192,6 +195,46 @@ async function signup(page, email) {
   await camila.getByRole('button', { name: 'Mês anterior' }).click();
   await camila.getByRole('button', { name: 'Mês anterior' }).click();
   await camila.getByTestId('total-mes').filter({ hasText: 'R$ 2.141,40' }).waitFor(); // outubro: 1.361,40 + 780 mercado
+
+  // Pix para pagar depois: fica a pagar no Início, no mês do vencimento
+  const brNum = (t) => Number(t.replace(/[^\d,]/g, '').replace(',', '.'));
+  const pendenteDaqui2 = async () => {
+    await camila.goto(BASE + '/');
+    await camila.getByRole('button', { name: 'Próximo mês' }).click();
+    await camila.getByRole('button', { name: 'Próximo mês' }).click();
+    await camila.getByText('Voltar para o mês atual').waitFor();
+    await camila.waitForTimeout(1500);
+    return brNum(await camila.locator('.stat').filter({ hasText: 'Pendente' }).locator('.value').innerText());
+  };
+  const antes = await pendenteDaqui2();
+  await camila.goto(BASE + '/nova-compra');
+  await camila.getByLabel('Valor total (R$)').fill('300');
+  await camila.getByLabel('Onde comprou / o que foi').fill('Dentista');
+  await camila.getByRole('button', { name: 'Pix' }).click();
+  {
+    const t = new Date(); t.setMonth(t.getMonth() + 2, 10);
+    const venc = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-10`;
+    await camila.getByLabel('Vencimento').fill(venc);
+  }
+  await camila.getByText(/Fica a pagar em/).waitFor();
+  await camila.getByRole('button', { name: 'Salvar compra' }).click();
+  await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+  const depois = await pendenteDaqui2();
+  assert.equal(Math.round((depois - antes) * 100), 30000, `Pendente daqui a 2 meses: antes ${antes}, depois ${depois}`);
+
+  // Compra com cartão novo criado na hora, com as datas de fechamento e vencimento
+  await camila.goto(BASE + '/nova-compra');
+  await camila.getByLabel('Valor total (R$)').fill('100');
+  await camila.getByLabel('Onde comprou / o que foi').fill('Loja nova');
+  await camila.getByRole('button', { name: '+ Outro cartão' }).click();
+  await camila.getByLabel('Nome do cartão').fill('Cartão Teste');
+  await camila.getByLabel('Fecha em').fill('2027-01-07');
+  await camila.getByLabel('Vence em').fill('2027-02-15');
+  await camila.getByText(/Vai para a fatura que vence em/).waitFor();
+  await camila.getByRole('button', { name: 'Salvar compra' }).click();
+  await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+  await camila.goto(BASE + '/cartoes');
+  await camila.getByText('Cartão Teste').waitFor();
 
   assert.deepEqual(errors, [], 'erros de JavaScript na página: ' + errors.join('\n'));
   console.log('E2E OK');

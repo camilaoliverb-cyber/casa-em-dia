@@ -34,6 +34,7 @@ export type PurchaseInput = {
   card_id: string | null;
   installments_count: number;
   first_due_date: string | null;
+  pay_later: boolean;
   bought_by: string;
   scope: 'casa' | 'pessoal';
   notes: string | null;
@@ -48,7 +49,8 @@ export async function savePurchase(input: PurchaseInput, card: Card | null, id?:
     purchaseDate: input.purchase_date,
     method: input.method,
     card,
-    firstDue: input.method === 'card' ? input.first_due_date : null,
+    firstDue: input.first_due_date,
+    payLater: input.pay_later,
   });
   let purchaseId = id;
   if (id) {
@@ -56,7 +58,7 @@ export async function savePurchase(input: PurchaseInput, card: Card | null, id?:
     const old = check(await sb.from('installments').select('number, paid_at').eq('purchase_id', id)) as { number: number; paid_at: string | null }[];
     check(await sb.from('purchases').update(input).eq('id', id));
     check(await sb.from('installments').delete().eq('purchase_id', id));
-    if (input.method === 'boleto') {
+    if (input.method === 'boleto' || input.pay_later) {
       for (const r of rows) r.paid_at = old.find((o) => o.number === r.number)?.paid_at ?? null;
     }
   } else {

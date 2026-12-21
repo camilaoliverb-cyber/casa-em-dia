@@ -1,20 +1,31 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFinanceData, useStore } from '@/lib/store';
 import { buildPayables, cardReady, monthSummary, upcoming } from '@/lib/finance';
-import { monthKey, monthName } from '@/lib/dates';
+import { monthKey, monthName, monthStart, shiftMonth } from '@/lib/dates';
+import { supabase } from '@/lib/supabase';
 import { brl } from '@/lib/money';
 import { PayableRow, StatusLegend } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 
 export default function Home() {
-  const { me, today, cards } = useStore();
+  const s = useStore();
+  const { me, today, cards } = s;
   const data = useFinanceData();
   const payables = useMemo(() => buildPayables(data), [data]);
   const next = useMemo(() => upcoming(payables, today, 15), [payables, today]);
-  const key = monthKey(today);
+  // Resumo do mês: começa no mês atual e dá para ver os próximos (e os anteriores)
+  const [key, setKey] = useState(monthKey(today));
+  useEffect(() => {
+    // Garante que as contas fixas dos meses à frente já existam
+    if (key > shiftMonth(monthKey(today), 2)) {
+      supabase().rpc('ensure_bills', { p_from: monthStart(key), p_to: monthStart(key) }).then(({ data: n }) => {
+        if (n) s.reload('bills');
+      });
+    }
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const summary = useMemo(() => monthSummary(payables, data, key), [payables, data, key]);
   const pending = next.list.filter((p) => !p.paid);
   const paid = next.list.filter((p) => p.paid);
@@ -56,7 +67,12 @@ export default function Home() {
 
       <section className="card section">
         <div className="row between">
-          <h2 style={{ margin: 0 }}>{monthName(key)}</h2>
+          <button type="button" className="btn small" onClick={() => setKey(shiftMonth(key, -1))} aria-label="Mês anterior">‹</button>
+          <h2 style={{ margin: 0, textAlign: 'center', flex: 1 }}>{monthName(key)}</h2>
+          <button type="button" className="btn small" onClick={() => setKey(shiftMonth(key, 1))} aria-label="Próximo mês">›</button>
+        </div>
+        <div className="row between small" style={{ marginTop: 4 }}>
+          {key !== monthKey(today) ? <button type="button" className="link-btn" onClick={() => setKey(monthKey(today))}>Voltar para o mês atual</button> : <span className="muted">Toque nas setas para ver os próximos meses</span>}
           <Link href="/contas" className="link-btn">Ver contas</Link>
         </div>
         <div className="stats" style={{ marginTop: 12 }}>
@@ -65,7 +81,7 @@ export default function Home() {
           <div className="stat"><div className="label">Pendente</div><div className="value num" style={{ color: summary.pendente > 0 ? 'var(--orange-fg)' : undefined }}>{brl(summary.pendente)}</div></div>
         </div>
         <div className="progress" style={{ marginTop: 12 }} aria-label={`${pct}% pago`}><div style={{ width: `${pct}%` }} /></div>
-        <div className="small muted" style={{ marginTop: 4 }}>{pct}% do mês já pago</div>
+        <div className="small muted" style={{ marginTop: 4 }}>{pct}% {key === monthKey(today) ? 'do mês já pago' : 'já pago'}</div>
       </section>
     </main>
   );
