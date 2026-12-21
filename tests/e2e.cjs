@@ -39,8 +39,15 @@ async function signup(page, email) {
   // Completar cartão Nubank: fecha 3, vence 10, limite 5.000
   await camila.getByRole('link', { name: 'Cartões', exact: true }).click();
   await camila.getByRole('link', { name: /Nubank/ }).click();
-  await camila.getByLabel('Dia do fechamento').fill('3');
-  await camila.getByLabel('Dia do vencimento').fill('10');
+  {
+    // Próximo fechamento (dia 3) e o vencimento dessa fatura (dia 10 do mesmo mês)
+    const t = new Date();
+    const add = t.getDate() >= 3 ? 1 : 0;
+    const y = t.getFullYear() + Math.floor((t.getMonth() + add) / 12);
+    const m = String(((t.getMonth() + add) % 12) + 1).padStart(2, '0');
+    await camila.getByLabel('Próximo fechamento').fill(`${y}-${m}-03`);
+    await camila.getByLabel('Vencimento dessa fatura').fill(`${y}-${m}-10`);
+  }
   await camila.getByRole('button', { name: 'Camila' }).click();
   await camila.getByLabel('Limite total (opcional)').fill('5000');
   await camila.getByText(/Uma compra feita hoje cai na fatura/).waitFor();

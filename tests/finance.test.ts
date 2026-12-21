@@ -116,3 +116,10 @@ describe('fatura escolhida', () => {
     expect(escolhida.map((i) => i.due_date)).toEqual(['2027-02-05', '2027-03-05', '2027-04-05']);
   });
 });
+
+describe('vencimento com meses informados', () => {
+  it('fecha dia 5 e vence dia 15 do mês seguinte', () => {
+    expect(statementFor('2026-12-03', 5, 15, 1)).toEqual({ closingDate: '2026-12-05', dueDate: '2027-01-15' });
+    expect(statementFor('2026-12-03', 5, 15)).toEqual({ closingDate: '2026-12-05', dueDate: '2026-12-15' });
+  });
+});

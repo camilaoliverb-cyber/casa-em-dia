@@ -8,6 +8,8 @@ export type Card = {
   holder_user_id: string | null;
   closing_day: number | null;
   due_day: number | null;
+  /** Meses entre o fechamento e o vencimento (0 = mesmo mês). Vazio = deduzido pelos dias. */
+  due_offset?: number | null;
   credit_limit: number | null;
   color: string;
   archived: boolean;

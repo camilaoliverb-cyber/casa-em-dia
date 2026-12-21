@@ -6,6 +6,7 @@ import { useStore } from '@/lib/store';
 import { supabase, errorMessage } from '@/lib/supabase';
 import { moneyInput, parseMoney } from '@/lib/money';
 import { statementFor } from '@/lib/finance';
+import { parse } from '@/lib/dates';
 import { fmtDate } from '@/lib/dates';
 import { Chips, Field, MoneyInput, PageHead } from '@/components/ui';
 
@@ -33,28 +34,37 @@ function EditCard() {
     if (card) {
       setName(card.name);
       setHolder(card.holder_user_id);
-      setClosing(card.closing_day ? String(card.closing_day) : '');
-      setDue(card.due_day ? String(card.due_day) : '');
+      if (card.closing_day && card.due_day) {
+        // Mostra o próximo fechamento e o vencimento dessa fatura
+        const next = statementFor(s.today, card.closing_day, card.due_day, card.due_offset);
+        setClosing(next.closingDate);
+        setDue(next.dueDate);
+      }
       setLimit(card.credit_limit != null ? moneyInput(card.credit_limit) : '');
       setColor(card.color);
     }
   }, [card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const c = Number(closing);
-  const d = Number(due);
-  const valid = c >= 1 && c <= 31 && d >= 1 && d <= 31;
-  const example = valid ? statementFor(s.today, c, d) : null;
+  // Datas completas (dia, mês e ano); guardamos o dia de cada uma e quantos meses há entre elas
+  const pc = closing ? parse(closing) : null;
+  const pd = due ? parse(due) : null;
+  const c = pc?.d ?? 0;
+  const d = pd?.d ?? 0;
+  const offset = pc && pd ? pd.y * 12 + pd.m - (pc.y * 12 + pc.m) : -1;
+  const valid = !!pc && !!pd && due > closing && offset >= 0 && offset <= 2;
+  const example = valid ? statementFor(s.today, c, d, offset) : null;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     if (!name.trim()) return setError('Informe o nome do cartão.');
-    if (!valid) return setError('Informe o dia de fechamento e o dia de vencimento (de 1 a 31).');
+    if (!pc || !pd) return setError('Informe a data do fechamento e a data do vencimento.');
+    if (!valid) return setError('O vencimento precisa ser depois do fechamento (até 2 meses depois).');
     const lim = limit ? parseMoney(limit) : null;
     if (lim != null && Number.isNaN(lim)) return setError('Limite inválido.');
     setBusy(true);
-    const row = { name: name.trim(), holder_user_id: holder, closing_day: c, due_day: d, credit_limit: lim, color };
-    const daysChanged = card && (card.closing_day !== c || card.due_day !== d);
+    const row = { name: name.trim(), holder_user_id: holder, closing_day: c, due_day: d, due_offset: offset, credit_limit: lim, color };
+    const daysChanged = card && (card.closing_day !== c || card.due_day !== d || (card.due_offset ?? null) !== offset);
     const res = card ? await supabase().from('cards').update(row).eq('id', card.id) : await supabase().from('cards').insert(row);
     if (res.error) {
       setBusy(false);
@@ -85,20 +95,20 @@ function EditCard() {
           <span>Titular</span>
           <Chips value={holder} onChange={setHolder} options={s.household_members.map((m) => ({ value: m.user_id, label: m.display_name }))} />
         </div>
-        <div className="row" style={{ alignItems: 'flex-start' }}>
+        <div>
           <div className="grow">
-            <Field label="Dia do fechamento">
-              <input className="input" inputMode="numeric" value={closing} onChange={(e) => setClosing(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder="Ex.: 3" />
+            <Field label="Próximo fechamento" hint={fmtDate(closing)}>
+              <input className="input" type="date" value={closing} onChange={(e) => setClosing(e.target.value)} />
             </Field>
           </div>
           <div className="grow">
-            <Field label="Dia do vencimento">
-              <input className="input" inputMode="numeric" value={due} onChange={(e) => setDue(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder="Ex.: 10" />
+            <Field label="Vencimento dessa fatura" hint={fmtDate(due)}>
+              <input className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
             </Field>
           </div>
         </div>
         <p className="hint" style={{ marginTop: -8 }}>
-          Onde encontrar: no app do cartão, abra a fatura. Aparece “fecha em” (ou “melhor dia de compra”) e “vence em”.
+          Onde encontrar: no app do cartão, abra a fatura. Aparece “fecha em” (ou “melhor dia de compra”) e “vence em”. Nos outros meses o app repete os mesmos dias.
         </p>
         {example && (
           <div className="card" style={{ background: 'var(--surface-2)', marginBottom: 16 }}>

@@ -70,7 +70,7 @@ function NewPurchase() {
   const value = parseMoney(amount);
 
   // Fatura: a automática (pelo fechamento do cartão) e as vizinhas, para a pessoa poder escolher
-  const autoDue = method === 'card' && card && cardReady(card) ? statementFor(date, card.closing_day!, card.due_day!).dueDate : null;
+  const autoDue = method === 'card' && card && cardReady(card) ? statementFor(date, card.closing_day!, card.due_day!, card.due_offset).dueDate : null;
   const faturaOptions = useMemo(() => {
     if (!autoDue || !card) return [];
     const { y, m } = parse(autoDue);

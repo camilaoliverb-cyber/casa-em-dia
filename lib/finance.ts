@@ -10,21 +10,26 @@ import type { Bill, Card, Installment, Method, Purchase, StatementPayment } from
  * Em qual fatura cai uma compra feita em `date`.
  * Regra: compra no dia do fechamento ou depois vai para a fatura seguinte.
  */
-export function statementFor(date: string, closingDay: number, dueDay: number) {
+/** Meses entre fechamento e vencimento: informado no cartão ou deduzido pelos dias. */
+export function dueOffset(closingDay: number, dueDay: number, offset?: number | null) {
+  return offset ?? (dueDay > closingDay ? 0 : 1);
+}
+
+export function statementFor(date: string, closingDay: number, dueDay: number, offset?: number | null) {
   const { y, m, d } = parse(date);
   const closeThisMonth = parse(makeDate(y, m, closingDay)).d;
   const closeMonth = d >= closeThisMonth ? m + 1 : m;
   const closingDate = makeDate(y, closeMonth, closingDay);
   // Se o vencimento é depois do fechamento no mês, vence no mesmo mês; senão, no mês seguinte.
-  const dueMonth = dueDay > closingDay ? closeMonth : closeMonth + 1;
+  const dueMonth = closeMonth + dueOffset(closingDay, dueDay, offset);
   const dueDate = makeDate(y, dueMonth, dueDay);
   return { closingDate, dueDate };
 }
 
 /** Fechamento de uma fatura a partir do seu vencimento */
-export function closingForDue(dueDate: string, closingDay: number, dueDay: number) {
+export function closingForDue(dueDate: string, closingDay: number, dueDay: number, offset?: number | null) {
   const { y, m } = parse(dueDate);
-  const closeMonth = dueDay > closingDay ? m : m - 1;
+  const closeMonth = m - dueOffset(closingDay, dueDay, offset);
   return makeDate(y, closeMonth, closingDay);
 }
 
@@ -51,7 +56,7 @@ export function buildInstallments(input: {
   count: number;
   purchaseDate: string;
   method: Method;
-  card?: Pick<Card, 'id' | 'closing_day' | 'due_day'> | null;
+  card?: Pick<Card, 'id' | 'closing_day' | 'due_day' | 'due_offset'> | null;
   /** Vencimento escolhido para a 1ª parcela (cartão). Vazio = automático. */
   firstDue?: string | null;
 }): NewInstallment[] {
@@ -60,7 +65,7 @@ export function buildInstallments(input: {
   if (input.method === 'card') {
     const card = input.card;
     if (!card || !card.closing_day || !card.due_day) throw new Error('Cartão sem dia de fechamento/vencimento');
-    const first = input.firstDue || statementFor(input.purchaseDate, card.closing_day, card.due_day).dueDate;
+    const first = input.firstDue || statementFor(input.purchaseDate, card.closing_day, card.due_day, card.due_offset).dueDate;
     const { y, m } = parse(first);
     return values.map((amount, i) => ({
       number: i + 1,
@@ -237,7 +242,7 @@ export function cardOverview(card: Card, data: Data, today: string) {
       map.get(i.due_date) ??
       ({
         due_date: i.due_date,
-        closing_date: card.closing_day && card.due_day ? closingForDue(i.due_date, card.closing_day, card.due_day) : null,
+        closing_date: card.closing_day && card.due_day ? closingForDue(i.due_date, card.closing_day, card.due_day, card.due_offset) : null,
         amount: 0,
         paid: paidSet.has(i.due_date),
         paid_at: paidSet.get(i.due_date)?.paid_at ?? null,
@@ -252,7 +257,7 @@ export function cardOverview(card: Card, data: Data, today: string) {
 
   let current: StatementInfo | null = null;
   if (cardReady(card)) {
-    const { dueDate, closingDate } = statementFor(today, card.closing_day!, card.due_day!);
+    const { dueDate, closingDate } = statementFor(today, card.closing_day!, card.due_day!, card.due_offset);
     current = map.get(dueDate) ?? { due_date: dueDate, closing_date: closingDate, amount: 0, paid: paidSet.has(dueDate), paid_at: null, items: [] };
   }
   const closedUnpaid = statements.filter((s) => !s.paid && current && s.due_date < current.due_date);

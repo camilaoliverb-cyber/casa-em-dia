@@ -377,6 +377,10 @@ end $$;
 revoke execute on function public.ensure_bills(date, date, uuid) from public, anon;
 grant execute on function public.ensure_bills(date, date, uuid) to authenticated, service_role;
 
+-- >>> supabase/migrations/20261221000005_cartao_datas.sql
+-- Meses entre o fechamento e o vencimento da fatura (0 = mesmo mês). Vazio = deduzido pelos dias.
+alter table public.cards add column if not exists due_offset smallint check (due_offset between 0 and 2);
+
 -- >>> supabase/seed.sql
 -- =====================================================================
 -- Casa em Dia - dados iniciais da casa da Camila e do Italo
