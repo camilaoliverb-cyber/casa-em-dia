@@ -116,9 +116,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     setLoading(true);
     (async () => {
-      // Gera as contas fixas do mês atual e dos próximos 2 meses
-      const m = monthKey(todayISO());
-      await supabase().rpc('ensure_bills', { p_from: monthStart(shiftMonth(m, -1)), p_to: monthStart(shiftMonth(m, 2)) });
+      try {
+        // Gera as contas fixas do mês atual e dos próximos 2 meses (se falhar, segue e carrega o resto)
+        const m = monthKey(todayISO());
+        await supabase().rpc('ensure_bills', { p_from: monthStart(shiftMonth(m, -1)), p_to: monthStart(shiftMonth(m, 2)) });
+      } catch { /* sem internet: o reload abaixo mostra o aviso */ }
       await reload();
       if (!cancelled) setLoading(false);
     })();

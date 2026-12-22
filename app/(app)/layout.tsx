@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
-import { supabase } from '@/lib/supabase';
+import { supabase, errorMessage } from '@/lib/supabase';
 import { BottomNav, Toasts } from '@/components/ui';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -14,8 +14,33 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     if (authReady && !session) router.replace('/login');
   }, [authReady, session, router]);
 
-  if (!authReady || !session || loading) {
-    return <div className="loading-screen">Carregando…</div>;
+  // Se demorar demais, oferece tentar de novo (em vez de ficar só "Carregando…")
+  const waiting = !authReady || !session || loading;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!waiting) return setSlow(false);
+    const t = setTimeout(() => setSlow(true), 12_000);
+    return () => clearTimeout(t);
+  }, [waiting]);
+
+  if (waiting) {
+    return (
+      <div className="loading-screen" style={{ flexDirection: 'column', gap: 16, padding: 24, textAlign: 'center' }}>
+        <div>Carregando…</div>
+        {slow && <StuckHelp />}
+      </div>
+    );
+  }
+  if (!me && error) {
+    return (
+      <main className="page">
+        <div className="card">
+          <h2>Não deu para carregar</h2>
+          <p>{errorMessage({ message: error })}</p>
+          <StuckHelp />
+        </div>
+      </main>
+    );
   }
   if (!me) {
     return (
@@ -34,5 +59,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <Toasts />
       <BottomNav />
     </>
+  );
+}
+
+/** Ajuda quando o app não abre: tentar de novo ou entrar de novo */
+function StuckHelp() {
+  async function relogin() {
+    try { await supabase().auth.signOut({ scope: 'local' }); } catch { /* segue mesmo assim */ }
+    try { Object.keys(localStorage).filter((k) => k.startsWith('sb-')).forEach((k) => localStorage.removeItem(k)); } catch { /* ignora */ }
+    location.href = '/login';
+  }
+  return (
+    <div style={{ display: 'grid', gap: 10, width: '100%', maxWidth: 360 }}>
+      <p className="small muted" style={{ margin: 0 }}>Está demorando. Confira se o celular está com internet.</p>
+      <button className="btn primary block" onClick={() => location.reload()}>Tentar de novo</button>
+      <button className="btn block" onClick={relogin}>Sair e entrar de novo</button>
+    </div>
   );
 }
