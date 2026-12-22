@@ -120,13 +120,40 @@ async function signup(page, email) {
 
   // Mercado: lista compartilhada
   await italo.goto(BASE + '/mercado');
-  await italo.getByLabel('Novo item').fill('arroz, feijão, café');
+  await italo.getByLabel('Novo item').fill('arroz, 2 feijão, café');
   await italo.getByRole('button', { name: 'Adicionar' }).click();
   await camila.goto(BASE + '/mercado');
   await camila.getByText('feijão').waitFor();
-  await camila.getByText('café').click();
-  await italo.waitForFunction(() => [...document.querySelectorAll('.list-item')].some((e) => e.textContent.includes('café') && e.getAttribute('style')?.includes('opacity')), null, { timeout: 15000 });
+  assert.equal(await camila.getByLabel('Quantidade de feijão').inputValue(), '2');
+  await camila.getByRole('button', { name: 'Pôr café no carrinho' }).click();
+  await italo.getByRole('button', { name: 'Tirar café do carrinho' }).waitFor({ timeout: 15000 });
+  // Quantidade e preço de cada item: total antes do caixa
+  await camila.getByLabel('Preço de arroz').fill('25,90');
+  await camila.getByLabel('Preço de arroz').press('Enter');
+  await camila.getByLabel('Preço de feijão').fill('8,50');
+  await camila.getByLabel('Preço de feijão').press('Enter');
+  await camila.getByRole('button', { name: 'Mais arroz' }).click();
+  await camila.getByRole('button', { name: 'Menos arroz' }).click();
+  await camila.getByRole('button', { name: 'Pôr arroz no carrinho' }).click();
+  await camila.getByRole('button', { name: 'Pôr feijão no carrinho' }).click();
+  await camila.getByTestId('total-carrinho').filter({ hasText: '42,90' }).waitFor();
+  await italo.getByTestId('total-carrinho').filter({ hasText: '42,90' }).waitFor({ timeout: 15000 });
+  await camila.getByLabel('Onde está comprando').fill('Atacadão');
   await italo.screenshot({ path: `${OUT}/09-mercado.png`, fullPage: true });
+  await camila.screenshot({ path: `${OUT}/09b-mercado-carrinho.png`, fullPage: true });
+  await camila.getByRole('link', { name: /Finalizar compra de R\$ 42,90/ }).click();
+  await camila.waitForURL(/nova-compra/);
+  await camila.waitForFunction(() => [...document.querySelectorAll('input')].some((e) => e.value === 'Atacadão'), null, { timeout: 15000 });
+  assert.equal(await camila.getByLabel('Onde comprou / o que foi').inputValue(), 'Atacadão');
+  assert.equal(await camila.getByLabel('Valor total (R$)').inputValue(), '42,90');
+  await camila.getByRole('button', { name: 'Pix' }).click();
+  await camila.getByRole('button', { name: 'Já paguei' }).click();
+  await camila.getByRole('button', { name: 'Salvar compra' }).click();
+  await camila.waitForURL((u) => !u.pathname.includes('nova-compra'));
+  await camila.goto(BASE + '/mercado');
+  await camila.getByText('Atacadão').waitFor();
+  await camila.waitForTimeout(500);
+  assert.equal(await camila.getByText('feijão').count(), 0, 'itens do carrinho saem da lista');
 
   // Pessoal
   await italo.goto(BASE + '/nova-compra?escopo=pessoal');
@@ -169,7 +196,7 @@ async function signup(page, email) {
   await camila.goto(BASE + '/relatorios');
   await camila.getByText('Por categoria').waitFor();
   const totalMes = await camila.getByTestId('total-mes').textContent();
-  assert.equal(totalMes, 'R$ 1.629,90', 'total de dezembro: ' + totalMes); // 250+1200+120 contas + 59,90 pessoal
+  assert.equal(totalMes, 'R$ 1.672,80', 'total de dezembro: ' + totalMes); // 250+1200+120 contas + 59,90 pessoal + 42,90 mercado
   await camila.screenshot({ path: `${OUT}/12-relatorios.png`, fullPage: true });
   const [download] = await Promise.all([camila.waitForEvent('download'), camila.getByRole('button', { name: /Baixar planilha/ }).click()]);
   assert.ok(download.suggestedFilename().endsWith('.xlsx'), 'planilha .xlsx: ' + download.suggestedFilename());

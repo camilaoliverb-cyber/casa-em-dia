@@ -385,6 +385,12 @@ alter table public.cards add column if not exists due_offset smallint check (due
 -- Pix ou dinheiro para pagar depois: aparece como conta a pagar no Início
 alter table public.purchases add column if not exists pay_later boolean not null default false;
 
+-- >>> supabase/migrations/20261222000007_mercado_precos.sql
+-- Mercado: quantidade e preço de cada item da lista, para saber o total antes do caixa
+alter table public.shopping_items
+  add column if not exists qty numeric(10,3) not null default 1 check (qty > 0),
+  add column if not exists unit_price numeric(12,2) check (unit_price >= 0);
+
 -- >>> supabase/seed.sql
 -- =====================================================================
 -- Casa em Dia - dados iniciais da casa da Camila e do Italo

@@ -77,9 +77,24 @@ function NewPurchase() {
     } else {
       const cat = params.get('categoria');
       if (cat) setCategoryId(s.categories.find((c) => c.name.toLowerCase() === cat.toLowerCase())?.id ?? null);
+      // Vindo do Mercado: total do carrinho, local e data já preenchidos
+      const v = Number(params.get('valor'));
+      if (v > 0) setAmount(moneyInput(v));
+      const d = params.get('descricao');
+      if (d) setDescription(d);
+      const dt = params.get('data');
+      if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) setDate(dt);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing?.id]);
+
+  const fromMarket = params.get('mercado') === '1';
+  const marketNotes = fromMarket
+    ? s.shopping_items
+        .filter((i) => i.checked)
+        .map((i) => `${String(Number(i.qty)).replace('.', ',')}x ${i.name}${i.unit_price != null ? ` ${brl(Number(i.unit_price) * Number(i.qty))}` : ''}`)
+        .join('; ') || null
+    : null;
 
   const isNewCard = pay === NEW_CARD;
   const method: Method | null = pay ? (pay.startsWith('card:') || isNewCard ? 'card' : (pay as Method)) : null;
@@ -223,13 +238,18 @@ function NewPurchase() {
           pay_later: payLater,
           bought_by: boughtBy,
           scope,
-          notes: null,
+          notes: fromMarket && !editing ? marketNotes : editing?.notes ?? null,
         },
         method === 'card' ? useCard : null,
         editing?.id,
         custom?.map((r) => ({ amount: parseMoney(r.amount), due_date: r.due })),
       );
       await s.reload('cards', 'purchases', 'installments');
+      if (fromMarket && !editing) {
+        // Itens que estavam no carrinho saem da lista (ficam anotados na compra)
+        await supabase().from('shopping_items').delete().eq('checked', true);
+        await s.reload('shopping_items');
+      }
       s.toast(editing ? 'Compra atualizada' : 'Compra salva!');
       router.back();
     } catch (err) {
@@ -435,6 +455,14 @@ function NewPurchase() {
         <button className="btn primary block huge" disabled={busy}>{busy ? 'Salvando…' : 'Salvar compra'}</button>
         {editing && (
           <button type="button" className="btn danger block" style={{ marginTop: 12 }} onClick={remove} disabled={busy}>Excluir compra</button>
+        )}
+        {editing?.notes && (
+          <div className="card section" style={{ background: 'var(--surface-2)' }}>
+            <strong className="small">Itens da compra</strong>
+            <ul className="small" style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+              {editing.notes.split('; ').map((t, i) => <li key={i}>{t}</li>)}
+            </ul>
+          </div>
         )}
         {editing && (
           <p className="small muted center">Lançada por {s.memberName(editing.created_by)}</p>

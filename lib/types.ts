@@ -72,7 +72,7 @@ export type Bill = {
   created_by: string | null;
   source?: string | null;
 };
-export type ShoppingItem = { id: string; name: string; quantity: string | null; checked: boolean; created_by: string | null; created_at: string };
+export type ShoppingItem = { id: string; name: string; quantity: string | null; qty: number; unit_price: number | null; checked: boolean; created_by: string | null; created_at: string };
 
 export const METHOD_LABEL: Record<Method, string> = {
   card: 'Cartão',
