@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run tests/finance.test.ts tests/reports.test.ts tests/importer.test.ts tests/color.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prebuild": "node scripts/version.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

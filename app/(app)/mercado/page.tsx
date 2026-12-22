@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '@/lib/store';
-import { supabase, errorMessage } from '@/lib/supabase';
 import { brl, moneyInput, parseMoney, sum } from '@/lib/money';
 import { fmtDate, monthKey, monthName, shiftMonth } from '@/lib/dates';
 import { Empty, Field, MoneyInput, PageHead } from '@/components/ui';
@@ -42,34 +41,38 @@ export default function Mercado() {
   useEffect(() => { localStorage.setItem('mercado-local', place); }, [place]);
   useEffect(() => { localStorage.setItem('mercado-data', when); }, [when]);
 
-  async function add(e: React.FormEvent) {
+  function add(e: React.FormEvent) {
     e.preventDefault();
     const text = name.trim();
     if (!text) return;
     setName('');
     // aceita vários itens separados por vírgula; "2 leite" já entra com quantidade 2
-    const rows = text.split(/[,\n]/).map((t) => t.trim()).filter(Boolean).map((t) => {
+    const now = new Date().toISOString();
+    const rows: ShoppingItem[] = text.split(/[,\n]/).map((t) => t.trim()).filter(Boolean).map((t) => {
       const m = t.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s*)?(.+)$/i);
-      return m ? { name: m[2].trim(), qty: Number(m[1].replace(',', '.')) || 1 } : { name: t, qty: 1 };
+      return {
+        id: newId(),
+        name: m ? m[2].trim() : t,
+        qty: m ? Number(m[1].replace(',', '.')) || 1 : 1,
+        unit_price: null,
+        checked: false,
+        quantity: null,
+        created_by: s.me?.user_id ?? null,
+        created_at: now,
+      };
     });
-    const { error } = await supabase().from('shopping_items').insert(rows);
-    if (error) s.toast(errorMessage(error));
-    s.reload('shopping_items');
+    s.shop({ k: 'insert', rows });
   }
-  async function update(id: string, patch: Partial<Pick<ShoppingItem, 'checked' | 'qty' | 'unit_price'>>) {
-    const { error } = await supabase().from('shopping_items').update(patch).eq('id', id);
-    if (error) s.toast(errorMessage(error));
-    s.reload('shopping_items');
+  function update(id: string, patch: Partial<Pick<ShoppingItem, 'checked' | 'qty' | 'unit_price'>>) {
+    s.shop({ k: 'update', id, patch });
   }
-  async function removeItem(i: ShoppingItem) {
+  function removeItem(i: ShoppingItem) {
     if (!confirm(`Tirar "${i.name}" da lista?`)) return;
-    await supabase().from('shopping_items').delete().eq('id', i.id);
-    s.reload('shopping_items');
+    s.shop({ k: 'delete', ids: [i.id] });
   }
-  async function clearChecked() {
+  function clearChecked() {
     if (!confirm(`Tirar ${checkedCount} itens já comprados da lista?`)) return;
-    await supabase().from('shopping_items').delete().eq('checked', true);
-    s.reload('shopping_items');
+    s.shop({ k: 'delete', ids: items.filter((i) => i.checked).map((i) => i.id) });
   }
   const finishHref =
     `/nova-compra?categoria=Supermercado&mercado=1&valor=${cartTotal}` +
@@ -110,6 +113,7 @@ export default function Mercado() {
                 {noPrice > 0 && <><br />{noPrice} sem preço</>}
               </div>
             </div>
+            {s.pending > 0 && <div className="small muted" style={{ marginTop: 6 }}>⏳ {s.pending} {s.pending === 1 ? 'mudança' : 'mudanças'} esperando a internet para enviar</div>}
             {checkedCount > 0 && cartTotal > 0 && (
               <Link href={finishHref} className="btn primary block" style={{ marginTop: 8 }}>
                 <Icon name="check" /> Finalizar compra de {brl(cartTotal)}
@@ -216,4 +220,12 @@ function ItemRow({ i, total, who, onUpdate, onRemove }: {
       </div>
     </div>
   );
+}
+
+function newId() {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
 }

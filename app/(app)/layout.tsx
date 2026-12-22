@@ -7,7 +7,7 @@ import { supabase, errorMessage } from '@/lib/supabase';
 import { BottomNav, Toasts } from '@/components/ui';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { session, authReady, loading, me, error } = useStore();
+  const { session, authReady, loading, me, error, offline } = useStore();
   const router = useRouter();
 
   useEffect(() => {
@@ -55,6 +55,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
   return (
     <>
+      {offline && (
+        <div role="status" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--yellow-bg)', color: 'var(--yellow-fg)', padding: 'calc(env(safe-area-inset-top) + 6px) 12px 6px', fontSize: '0.875rem', fontWeight: 600, textAlign: 'center' }}>
+          Sem internet: mostrando os dados salvos no celular. O Mercado funciona normal; o resto salva quando a internet voltar.
+        </div>
+      )}
       {children}
       <Toasts />
       <BottomNav />

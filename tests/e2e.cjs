@@ -195,6 +195,8 @@ async function signup(page, email) {
   // Relatórios
   await camila.goto(BASE + '/relatorios');
   await camila.getByText('Por categoria').waitFor();
+  // abre com a cópia salva no celular e atualiza em seguida: espera o valor novo
+  await camila.getByTestId('total-mes').filter({ hasText: 'R$ 1.672,80' }).waitFor({ timeout: 15000 }).catch(() => {});
   const totalMes = await camila.getByTestId('total-mes').textContent();
   assert.equal(totalMes, 'R$ 1.672,80', 'total de dezembro: ' + totalMes); // 250+1200+120 contas + 59,90 pessoal + 42,90 mercado
   await camila.screenshot({ path: `${OUT}/12-relatorios.png`, fullPage: true });
